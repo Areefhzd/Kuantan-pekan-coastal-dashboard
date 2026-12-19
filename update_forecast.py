@@ -24,8 +24,9 @@ def main():
     river_lon = meta.get("river_lon", 103.325)
     weather_lat = meta.get("weather_lat", 3.53)
     weather_lon = meta.get("weather_lon", 103.42)
+    marine_lat, marine_lon = 3.53, 103.50
 
-    print("Fetching Open-Meteo weather and GloFAS discharge...")
+    print("Fetching Open-Meteo weather, marine, and GloFAS discharge...")
     w_resp = requests.get(
         "https://api.open-meteo.com/v1/forecast",
         params={
@@ -58,6 +59,32 @@ def main():
     )
     w_daily["precip_3d"] = w_daily["precip_sum"].rolling(3).sum()
 
+    marine_hourly = {}
+    try:
+        m_resp = requests.get(
+            "https://marine-api.open-meteo.com/v1/marine",
+            params={
+                "latitude": marine_lat,
+                "longitude": marine_lon,
+                "hourly": "wave_height,sea_level_height_msl",
+                "forecast_days": 5,
+                "timezone": "Asia/Kuala_Lumpur",
+            },
+            timeout=30,
+        )
+        if m_resp.ok:
+            mh = m_resp.json().get("hourly", {})
+            marine_hourly = {
+                t: [wh, sl]
+                for t, wh, sl in zip(
+                    mh.get("time", []),
+                    mh.get("wave_height", []),
+                    mh.get("sea_level_height_msl", []),
+                )
+            }
+    except Exception as e:
+        print("Marine snapshot skipped:", e)
+
     f_resp = requests.get(
         "https://flood-api.open-meteo.com/v1/flood",
         params={
@@ -78,6 +105,11 @@ def main():
     today_myt = pd.Timestamp(datetime.now(MYT).date())
     hist_q = q_df[(q_df["ds"] <= today_myt) & (q_df["river_discharge"].notna())].copy()
     last_obs_date = hist_q["ds"].max()
+
+    recent_discharge = [
+        {"date": pd.Timestamp(r["ds"]).strftime("%Y-%m-%d"), "y": round(float(r["river_discharge"]), 1)}
+        for _, r in hist_q.tail(14).iterrows()
+    ]
 
     hist_merged = (
         pd.merge(hist_q.rename(columns={"river_discharge": "y"}), w_daily, on="ds", how="inner")
@@ -122,15 +154,25 @@ def main():
             }
         )
 
+    today_prefix = datetime.now(MYT).strftime("%Y-%m-%dT00:00")
+    weather_hourly = {
+        t: round(float(p), 2)
+        for t, p in zip(w_df["time"], w_df["precipitation"])
+        if t >= today_prefix
+    }
+
     payload = {
         "generated_at_myt": datetime.now(MYT).strftime("%Y-%m-%d %H:%M MYT"),
         "forecast_7d": forecast_7d,
+        "recent_discharge": recent_discharge,
+        "marine_hourly": marine_hourly,
+        "weather_hourly": weather_hourly,
     }
     os.makedirs("models", exist_ok=True)
     with open(OUT_PATH, "w") as f:
         json.dump(payload, f, indent=2)
 
-    print(f"Saved {OUT_PATH} ({len(forecast_7d)} days, generated {payload['generated_at_myt']})")
+    print(f"Saved {OUT_PATH} ({len(forecast_7d)} days, {len(marine_hourly)} marine hrs)")
 
 
 if __name__ == "__main__":
