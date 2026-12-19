@@ -1,0 +1,38 @@
+{
+  "river_lat": 3.525,
+  "river_lon": 103.325,
+  "weather_lat": 3.53,
+  "weather_lon": 103.42,
+  "train_rows": 2899,
+  "date_start": "2019-01-03",
+  "date_end": "2026-12-10",
+  "thresholds_m3s": {
+    "alert_p75": 1327.9,
+    "warning_p90": 1959.7,
+    "danger_p95": 2648.1,
+    "historical_max": 8393.6
+  },
+  "evaluation": {
+    "1d": {
+      "np_mae": 80.71,
+      "np_rmse": 155.71,
+      "np_r2": 0.9717,
+      "baseline_mae": 104.49,
+      "baseline_rmse": 207.65
+    },
+    "3d": {
+      "np_mae": 224.78,
+      "np_rmse": 383.33,
+      "np_r2": 0.8286,
+      "baseline_mae": 274.06,
+      "baseline_rmse": 500.61
+    },
+    "7d": {
+      "np_mae": 426.15,
+      "np_rmse": 634.12,
+      "np_r2": 0.531,
+      "baseline_mae": 448.78,
+      "baseline_rmse": 780.99
+    }
+  }
+}
