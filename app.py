@@ -200,6 +200,142 @@ def _classify_risk(peak_q: float, thresholds: dict) -> dict:
     return {"level": "NORMAL", "color": "#22c55e", "detail": f"Below P75 alert ({p75} m³/s)"}
 
 
+def _fetch_weather(lat: float, lon: float, now_hour: datetime):
+    # Primary: Open-Meteo
+    try:
+        r = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "hourly": "precipitation",
+                "current": "temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m",
+                "forecast_days": 3,
+                "timezone": "Asia/Kuala_Lumpur",
+            },
+            timeout=15,
+        )
+        if r.ok:
+            wj = r.json()
+            precip_map = {
+                t: round(float(p or 0.0), 2)
+                for t, p in zip(wj["hourly"]["time"], wj["hourly"]["precipitation"])
+            }
+            cw = wj.get("current", {})
+            return precip_map, {
+                "temp_c": cw.get("temperature_2m"),
+                "precip_mm": cw.get("precipitation"),
+                "wind_kmh": cw.get("wind_speed_10m"),
+                "gusts_kmh": cw.get("wind_gusts_10m"),
+            }
+    except Exception as e:
+        print("Open-Meteo weather fallback triggered:", e)
+
+    # Backup: MET Norway (free, global, no shared-IP 429)
+    try:
+        r = requests.get(
+            "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+            params={"lat": lat, "lon": lon},
+            headers={"User-Agent": "KuantanPekanCoastalDashboard/1.0 (github.com/Areefhzd)"},
+            timeout=15,
+        )
+        if r.ok:
+            ts_list = r.json().get("properties", {}).get("timeseries", [])
+            precip_map = {}
+            current_w = {}
+            for item in ts_list:
+                dt_utc = datetime.fromisoformat(item["time"].replace("Z", "+00:00"))
+                dt_myt = dt_utc.astimezone(MYT).replace(tzinfo=None)
+                t_key = dt_myt.strftime("%Y-%m-%dT%H:00")
+                data = item.get("data", {})
+                inst = data.get("instant", {}).get("details", {})
+                n1 = data.get("next_1_hours", {}).get("details", {})
+                n6 = data.get("next_6_hours", {}).get("details", {})
+                if "precipitation_amount" in n1:
+                    p_val = float(n1["precipitation_amount"])
+                elif "precipitation_amount" in n6:
+                    p_val = round(float(n6["precipitation_amount"]) / 6.0, 2)
+                else:
+                    p_val = 0.0
+                precip_map[t_key] = round(p_val, 2)
+
+                if not current_w and dt_myt >= now_hour:
+                    w_ms = inst.get("wind_speed")
+                    g_ms = inst.get("wind_speed_of_gust")
+                    w_kmh = round(w_ms * 3.6, 1) if w_ms is not None else None
+                    g_kmh = (
+                        round(g_ms * 3.6, 1)
+                        if g_ms is not None
+                        else (round(w_kmh * 1.35, 1) if w_kmh is not None else None)
+                    )
+                    current_w = {
+                        "temp_c": inst.get("air_temperature"),
+                        "precip_mm": round(p_val, 2),
+                        "wind_kmh": w_kmh,
+                        "gusts_kmh": g_kmh,
+                    }
+            return precip_map, current_w
+    except Exception as e:
+        print("MET Norway weather failed:", e)
+
+    return {}, {}
+
+
+def _fetch_marine(lat: float, lon: float) -> dict:
+    try:
+        r = requests.get(
+            "https://marine-api.open-meteo.com/v1/marine",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "hourly": "wave_height,sea_level_height_msl",
+                "forecast_days": 3,
+                "timezone": "Asia/Kuala_Lumpur",
+            },
+            timeout=15,
+        )
+        if r.ok:
+            mh = r.json().get("hourly", {})
+            return {
+                t: (wh, sl)
+                for t, wh, sl in zip(
+                    mh.get("time", []),
+                    mh.get("wave_height", []),
+                    mh.get("sea_level_height_msl", []),
+                )
+            }
+    except Exception as e:
+        print("Marine live fetch fallback triggered:", e)
+    return {}
+
+
+def _fetch_river(lat: float, lon: float) -> list:
+    try:
+        r = requests.get(
+            "https://flood-api.open-meteo.com/v1/flood",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "daily": "river_discharge",
+                "past_days": 14,
+                "forecast_days": 1,
+                "timezone": "GMT",
+            },
+            timeout=15,
+        )
+        if r.ok:
+            fd = r.json().get("daily", {})
+            today_str = datetime.now(MYT).strftime("%Y-%m-%d")
+            return [
+                {"date": d, "y": round(float(q), 1)}
+                for d, q in zip(fd.get("time", []), fd.get("river_discharge", []))
+                if d <= today_str and q is not None
+            ][-14:]
+    except Exception as e:
+        print("River live fetch fallback triggered:", e)
+    return []
+
+
 @app.get("/api/telemetry-forecast")
 def get_telemetry_and_forecast():
     now = time.time()
@@ -213,92 +349,44 @@ def get_telemetry_and_forecast():
     marine_lat, marine_lon = 3.53, 103.50
 
     try:
-        # 1. Live hourly weather
-        w_resp = requests.get(
-            "https://api.open-meteo.com/v1/forecast",
-            params={
-                "latitude": weather_lat,
-                "longitude": weather_lon,
-                "hourly": "precipitation",
-                "current": "temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m",
-                "forecast_days": 3,
-                "timezone": "Asia/Kuala_Lumpur",
-            },
-            timeout=30,
-        )
-        w_resp.raise_for_status()
-        w_json = w_resp.json()
-
-        # 2. Live coastal wave & sea level
-        m_resp = requests.get(
-            "https://marine-api.open-meteo.com/v1/marine",
-            params={
-                "latitude": marine_lat,
-                "longitude": marine_lon,
-                "hourly": "wave_height,sea_level_height_msl",
-                "forecast_days": 3,
-                "timezone": "Asia/Kuala_Lumpur",
-            },
-            timeout=30,
-        )
-        m_hourly = m_resp.json().get("hourly", {}) if m_resp.ok else {}
-        marine_map = {}
-        for t, wh, sl in zip(
-            m_hourly.get("time", []),
-            m_hourly.get("wave_height", []),
-            m_hourly.get("sea_level_height_msl", []),
-        ):
-            marine_map[t] = (wh, sl)
-
-        # 3. Live Sungai Pahang recent 14d river discharge
-        f_resp = requests.get(
-            "https://flood-api.open-meteo.com/v1/flood",
-            params={
-                "latitude": river_lat,
-                "longitude": river_lon,
-                "daily": "river_discharge",
-                "past_days": 14,
-                "forecast_days": 1,
-                "timezone": "GMT",
-            },
-            timeout=30,
-        )
-        f_resp.raise_for_status()
-        f_daily = f_resp.json()["daily"]
-        today_str = datetime.now(MYT).strftime("%Y-%m-%d")
-        recent_discharge = [
-            {"date": d, "y": round(float(q), 1)}
-            for d, q in zip(f_daily["time"], f_daily["river_discharge"])
-            if d <= today_str and q is not None
-        ][-14:]
-
-        # 4. Load daily NeuralProphet 7-day forecast generated by update_forecast.py
-        np_forecast = []
+        fc_data = {}
         np_error = None
         if os.path.exists(FORECAST_PATH):
             with open(FORECAST_PATH, "r") as f:
                 fc_data = json.load(f)
-            np_forecast = fc_data.get("forecast_7d", [])
         else:
             np_error = "Forecast file missing. Run update_forecast.py."
 
-        # 5. Build 48-hour coastal window
+        np_forecast = fc_data.get("forecast_7d", [])
         now_hour = datetime.now(MYT).replace(minute=0, second=0, microsecond=0, tzinfo=None)
-        end_hour = now_hour + timedelta(hours=48)
-        labels, precip_48, wave_48, sea_48 = [], [], [], []
-        for t_str, p_val in zip(w_json["hourly"]["time"], w_json["hourly"]["precipitation"]):
-            dt = datetime.fromisoformat(t_str)
-            if now_hour <= dt < end_hour:
-                wh, sl = marine_map.get(t_str, (None, None))
-                labels.append(dt.strftime("%d %b %H:%M"))
-                precip_48.append(round(float(p_val or 0.0), 2))
-                wave_48.append(round(float(wh), 2) if wh is not None else None)
-                sea_48.append(round(float(sl), 2) if sl is not None else None)
 
-        current_w = w_json.get("current", {})
+        precip_map, current_w = _fetch_weather(weather_lat, weather_lon, now_hour)
+        if not precip_map:
+            precip_map = fc_data.get("weather_hourly", {})
+
+        marine_map = _fetch_marine(marine_lat, marine_lon)
+        if not marine_map:
+            marine_map = {k: tuple(v) for k, v in fc_data.get("marine_hourly", {}).items()}
+
+        recent_discharge = _fetch_river(river_lat, river_lon)
+        if not recent_discharge:
+            recent_discharge = fc_data.get("recent_discharge", [])
+
+        labels, precip_48, wave_48, sea_48 = [], [], [], []
+        for i in range(48):
+            dt = now_hour + timedelta(hours=i)
+            t_key = dt.strftime("%Y-%m-%dT%H:00")
+            wh, sl = marine_map.get(t_key, (None, None))
+            labels.append(dt.strftime("%d %b %H:%M"))
+            precip_48.append(round(float(precip_map.get(t_key, 0.0) or 0.0), 2))
+            wave_48.append(round(float(wh), 2) if wh is not None else None)
+            sea_48.append(round(float(sl), 2) if sl is not None else None)
+
         cur_wave = next((x for x in wave_48 if x is not None), None)
         cur_sea = next((x for x in sea_48 if x is not None), None)
-        cur_q = recent_discharge[-1]["y"] if recent_discharge else 0.0
+        cur_q = recent_discharge[-1]["y"] if recent_discharge else (
+            np_forecast[0]["yhat"] if np_forecast else 0.0
+        )
 
         peak_7d = max([cur_q] + [p["yhat"] for p in np_forecast])
         risk = _classify_risk(peak_7d, model_meta.get("thresholds_m3s", {}))
@@ -308,10 +396,10 @@ def get_telemetry_and_forecast():
             "risk": risk,
             "peak_7d_m3s": round(peak_7d, 1),
             "current": {
-                "temp_c": current_w.get("temperature_2m"),
-                "precip_mm": current_w.get("precipitation"),
-                "wind_kmh": current_w.get("wind_speed_10m"),
-                "gusts_kmh": current_w.get("wind_gusts_10m"),
+                "temp_c": current_w.get("temp_c"),
+                "precip_mm": current_w.get("precip_mm", precip_48[0] if precip_48 else 0.0),
+                "wind_kmh": current_w.get("wind_kmh"),
+                "gusts_kmh": current_w.get("gusts_kmh"),
                 "wave_m": cur_wave,
                 "sea_level_m": cur_sea,
                 "discharge_m3s": cur_q,
@@ -328,7 +416,7 @@ def get_telemetry_and_forecast():
             },
         }
         telemetry_cache["data"] = payload
-        telemetry_cache["expires"] = now + 900
+        telemetry_cache["expires"] = now + 1800
         return payload
     except Exception as e:
         traceback.print_exc()
