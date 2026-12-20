@@ -3,630 +3,780 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuantan–Pekan Coastal Monitoring & Flood Early Warning Dashboard</title>
+  <title>Kuantan–Pekan Coastal Monitoring & Flood Early Warning</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
+      --bg: #070d19;
+      --panel: #0e1628;
+      --card: #121d33;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --blue: #2563eb;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --orange: #f97316;
+      --red: #ef4444;
+      --pink: #e879f9;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      padding: 16px 20px 28px;
+      line-height: 1.45;
     }
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 16px;
     }
-    .title-group h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
-    .title-group p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.74rem;
-      line-height: 1.3;
-    }
-    .badge strong { color: var(--accent); display: block; font-size: 0.68rem; text-transform: uppercase; }
-    .btn {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: #0369a1; }
-
-    .container { padding: 14px 20px 24px; max-width: 1700px; margin: 0 auto; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .kpi {
+    .title-wrap h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    .title-wrap p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status-pill {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
     }
-    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
-    .risk-pill {
+    .status-pill .k { color: var(--accent); font-weight: 700; display: block; font-size: 0.66rem; letter-spacing: 0.04em; }
+    .status-pill .v { color: var(--text); font-weight: 500; }
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-sm { padding: 6px 12px; font-size: 0.76rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.69rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .risk-badge {
       display: inline-block;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #0b1120;
+      background: var(--muted);
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.05fr 1fr;
       gap: 14px;
+      align-items: start;
     }
-    @media (max-width: 1100px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
+    .col { display: flex; flex-direction: column; gap: 14px; }
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 15px 16px;
     }
-    .panel-header {
+    .panel-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
-      gap: 8px;
     }
-    .panel-title { font-size: 0.92rem; font-weight: 700; }
-    .panel-sub { font-size: 0.74rem; color: var(--muted); }
+    .panel-title { font-size: 0.95rem; font-weight: 700; }
+    .panel-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    #map {
-      width: 100%;
-      height: 600px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-    }
     .layer-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
     }
-    .layer-toggle {
-      display: flex;
+    .layer-chip {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 9px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       cursor: pointer;
       user-select: none;
     }
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      display: inline-block;
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .opacity-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
-    .legend-bar {
+    .map-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.77rem;
+    }
+    #map {
+      height: 470px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+    }
+    .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.74rem;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.72rem;
       color: var(--muted);
-      padding-top: 4px;
     }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
 
-    .right-col { display: flex; flex-direction: column; gap: 14px; }
-    .live-strip {
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sim-field {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .sim-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .sim-field select, .sim-field input[type="range"] {
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 0.8rem;
+    }
+    .sim-field input[type="range"] { padding: 0; border: none; background: transparent; }
+    .sim-result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .sim-q { font-size: 1.45rem; font-weight: 800; }
+    .sim-adv { font-size: 0.76rem; color: var(--text); }
+    .sim-meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    .tele-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .tele-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .tele-card .k { font-size: 0.67rem; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; }
+    .tele-card .v { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
+
+    .chart-box { position: relative; height: 225px; width: 100%; }
+    .chart-box-sm { position: relative; height: 195px; width: 100%; }
+
+    .verif-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-bottom: 10px;
     }
-    .live-box {
+    .vstat {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
     }
-    .live-box .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
-    .live-box .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .vstat .k { font-size: 0.66rem; color: var(--muted); font-weight: 600; }
+    .vstat .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; color: var(--accent); }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
 
-    .chart-wrap { position: relative; height: 235px; width: 100%; }
-    .eval-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.76rem;
-    }
-    .eval-table th, .eval-table td {
-      border-bottom: 1px solid var(--border);
-      padding: 6px 8px;
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th, td {
+      padding: 7px 6px;
       text-align: left;
+      border-bottom: 1px solid var(--border);
     }
-    .eval-table th { color: var(--muted); font-weight: 600; }
-    .status-note { font-size: 0.74rem; color: #fbbf24; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.71rem; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+    .pill-verified { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill-pending { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .pill-warn { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+    .pill-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .err-msg { color: #facc15; font-size: 0.8rem; padding: 8px 0; }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .sim-grid, .sim-result { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .tele-grid, .verif-stats { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-group">
+  <div class="topbar">
+    <div class="title-wrap">
       <h1>Kuantan–Pekan Coastal Monitoring & Flood Early Warning</h1>
-      <p>Sentinel-1 SAR / Sentinel-2 MNDWI (GEE) + NeuralProphet Hydro-Meteorological Forecasting</p>
+      <p>Sentinel-1 SAR / Sentinel-2 MNDWI (GEE) + NeuralProphet Real-Time Flood Prediction & Verification</p>
     </div>
     <div class="badges">
-      <div class="badge">
-        <strong>Periodic Satellite Passes (GEE)</strong>
-        <span id="sat-passes">S1 SAR: Loading… | S2 Optical: Loading…</span>
+      <div class="status-pill">
+        <span class="k">PERIODIC SATELLITE PASSES (GEE)</span>
+        <span class="v" id="sat-passes">Loading...</span>
       </div>
-      <div class="badge">
-        <strong>Hourly Telemetry (Open-Meteo)</strong>
-        <span id="telemetry-time">Updating…</span>
+      <div class="status-pill">
+        <span class="k">HOURLY TELEMETRY & AI LOG</span>
+        <span class="v" id="tele-updated">Updating...</span>
       </div>
       <button class="btn" onclick="loadAll()">Refresh</button>
     </div>
-  </header>
+  </div>
 
-  <div class="container">
-    <!-- Top KPI Strip -->
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">7-Day Flood Risk (Sungai Pahang)</div>
-        <div class="kpi-value"><span id="risk-badge" class="risk-pill" style="background:#64748b">LOADING</span></div>
-        <div class="kpi-sub" id="risk-detail">Peak forecast: -- m³/s</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">SAR Flood Mapping (SVM)</div>
-        <div class="kpi-value" id="kpi-svm">94.93% OA</div>
-        <div class="kpi-sub">Kappa 0.8985 • 114.42 km² (2024 Monsoon)</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Shoreline Dynamics (2019–2025)</div>
-        <div class="kpi-value">+22.05 ha Net</div>
-        <div class="kpi-sub">Erosion: 99.24 ha • Accretion: 121.29 ha</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Dual-Hazard Coastal Exposure</div>
-        <div class="kpi-value" style="color:#f472b6">726.27 ha</div>
-        <div class="kpi-sub">Class 3 Critical (21.05% of 1 km corridor)</div>
-      </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">7-DAY FLOOD RISK (SUNGAI PAHANG)</div>
+      <div class="kpi-val"><span id="kpi-risk-badge" class="risk-badge">LOADING</span></div>
+      <div class="kpi-sub" id="kpi-risk-sub">Peak forecast: -- m³/s</div>
     </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SAR FLOOD MAPPING (SVM)</div>
+      <div class="kpi-val" id="kpi-svm-oa">94.93% OA</div>
+      <div class="kpi-sub" id="kpi-svm-sub">Kappa 0.8985 • 114.42 km² (2024 Monsoon)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SHORELINE DYNAMICS (2019–2025)</div>
+      <div class="kpi-val" id="kpi-shore">+22.05 ha Net</div>
+      <div class="kpi-sub" id="kpi-shore-sub">Erosion: 99.24 ha • Accretion: 121.29 ha</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">DUAL-HAZARD COASTAL EXPOSURE</div>
+      <div class="kpi-val" style="color: var(--pink);" id="kpi-dual">726.27 ha</div>
+      <div class="kpi-sub" id="kpi-dual-sub">Class 3 Critical (21.05% of 1 km corridor)</div>
+    </div>
+  </div>
 
-    <!-- Main Workspace -->
-    <div class="main-grid">
-      <!-- Left: GEE Leaflet Map -->
+  <div class="main-grid">
+    <!-- LEFT COLUMN -->
+    <div class="col">
       <div class="panel">
-        <div class="panel-header">
+        <div class="panel-head">
           <div>
-            <div class="panel-title">Geospatial Hazard Map (Pre-Rendered GEE Assets)</div>
+            <div class="panel-title">Geospatial Hazard Map (Pre-Rendered GEE Assets + Live Prediction Link)</div>
             <div class="panel-sub">Kuantan–Pekan 1 km coastal corridor • 20 m native MNDWI / 10 m SAR SVM</div>
           </div>
-          <div style="font-size:0.75rem;color:var(--muted)">
-            Layer Opacity:
-            <input id="opacity-slider" type="range" min="0.2" max="1" step="0.05" value="0.85" style="vertical-align:middle" />
+          <div class="opacity-wrap">
+            <span>Layer Opacity</span>
+            <input type="range" id="opacity-slider" min="0.15" max="1" step="0.05" value="0.82" />
           </div>
         </div>
 
-        <div id="layer-controls" class="layer-controls">
-          <span class="panel-sub">Loading Earth Engine tile layers…</span>
+        <div class="layer-controls" id="layer-toggles"></div>
+
+        <div class="map-banner" id="map-pred-banner">
+          <span><strong>Active Prediction Link:</strong> Loading NeuralProphet forecast...</span>
+          <span id="map-pred-tag" class="pill pill-pending">SYNCING</span>
         </div>
 
         <div id="map"></div>
 
-        <div class="legend-bar">
-          <span class="legend-item"><span class="swatch" style="background:#00FFFF"></span> Class 1: Flood-Only (930.44 ha)</span>
-          <span class="legend-item"><span class="swatch" style="background:#FFA500"></span> Class 2: Erosion-Only (1,792.91 ha)</span>
-          <span class="legend-item"><span class="swatch" style="background:#FF00FF"></span> Class 3: Dual-Hazard (726.27 ha)</span>
-          <span class="legend-item"><span class="swatch" style="background:#2563EB"></span> SVM Flood Extent</span>
+        <div class="legend">
+          <span><i class="swatch" style="background:#00FFFF"></i> Class 1: Flood-Only (930.44 ha)</span>
+          <span><i class="swatch" style="background:#FFA500"></i> Class 2: Erosion-Only (1,792.91 ha)</span>
+          <span><i class="swatch" style="background:#FF00FF"></i> Class 3: Dual-Hazard (726.27 ha)</span>
+          <span><i class="swatch" style="background:#2563EB"></i> SVM Flood Extent</span>
         </div>
       </div>
 
-      <!-- Right: Telemetry & Forecasts -->
-      <div class="right-col">
-        <!-- Live Conditions -->
-        <div class="panel">
-          <div class="panel-header">
+      <!-- INTERACTIVE PREDICTION SIMULATOR LINKED TO MAP -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Interactive Flood Prediction & Scenario Simulator (Map-Linked)</div>
+            <div class="panel-sub">Select a NeuralProphet forecast horizon or simulate extreme monsoon rain / high tide surge</div>
+          </div>
+          <button class="btn btn-sm" onclick="runScenarioPrediction()">Run Prediction & Update Map</button>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-field">
+            <label><span>Forecast Horizon</span><span id="lbl-day">Day +1</span></label>
+            <select id="sim-day"></select>
+          </div>
+          <div class="sim-field">
+            <label><span>Extra Monsoon Rain</span><span id="lbl-rain">+0 mm</span></label>
+            <input type="range" id="sim-rain" min="0" max="150" step="10" value="0" />
+          </div>
+          <div class="sim-field">
+            <label><span>High Tide / Surge</span><span id="lbl-tide">+0.0 m</span></label>
+            <input type="range" id="sim-tide" min="0" max="1.0" step="0.1" value="0" />
+          </div>
+        </div>
+
+        <div class="sim-result" id="sim-output">
+          <div>
+            <div class="kpi-label" style="margin-bottom:3px;">PROJECTED SUNGAI PAHANG FLOW</div>
+            <div class="sim-q" id="sim-q">-- m³/s</div>
+            <div style="margin-top:5px;"><span id="sim-risk-badge" class="risk-badge">--</span></div>
+            <div class="sim-meta" id="sim-range">10%–90% Band: --</div>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:0.82rem; color:var(--accent);" id="sim-zone">Run a prediction to highlight hazard zones on map</div>
+            <div class="sim-adv" id="sim-advisory" style="margin-top:4px;"></div>
+            <div class="sim-meta" id="sim-exposure"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
             <div class="panel-title">Live Coastal & River Telemetry (Pekan / Kuala Pahang)</div>
-            <div class="panel-sub">Updated hourly via Open-Meteo</div>
           </div>
-          <div class="live-strip">
-            <div class="live-box">
-              <div class="lbl">Sg. Pahang Flow</div>
-              <div class="val" id="live-q">-- m³/s</div>
-            </div>
-            <div class="live-box">
-              <div class="lbl">Rainfall / Temp</div>
-              <div class="val" id="live-rain">-- mm | --°C</div>
-            </div>
-            <div class="live-box">
-              <div class="lbl">Wind / Gusts</div>
-              <div class="val" id="live-wind">-- km/h</div>
-            </div>
-            <div class="live-box">
-              <div class="lbl">Wave Height</div>
-              <div class="val" id="live-wave">-- m</div>
-            </div>
-            <div class="live-box">
-              <div class="lbl">Sea Level (MSL)</div>
-              <div class="val" id="live-sea">-- m</div>
-            </div>
-            <div class="live-box">
-              <div class="lbl">7-Day Peak Flow</div>
-              <div class="val" id="live-peak">-- m³/s</div>
-            </div>
+          <div class="panel-sub">Updated hourly via Open-Meteo / MET Norway</div>
+        </div>
+        <div class="tele-grid">
+          <div class="tele-card"><div class="k">SG. PAHANG FLOW</div><div class="v" id="t-flow">-- m³/s</div></div>
+          <div class="tele-card"><div class="k">RAINFALL / TEMP</div><div class="v" id="t-rain">-- mm | --°C</div></div>
+          <div class="tele-card"><div class="k">WIND / GUSTS</div><div class="v" id="t-wind">-- km/h</div></div>
+          <div class="tele-card"><div class="k">WAVE HEIGHT</div><div class="v" id="t-wave">-- m</div></div>
+          <div class="tele-card"><div class="k">SEA LEVEL (MSL)</div><div class="v" id="t-sea">-- m</div></div>
+          <div class="tele-card"><div class="k">7-DAY PEAK FLOW</div><div class="v" id="t-peak">-- m³/s</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">NeuralProphet 7-Day Sungai Pahang Discharge Forecast</div>
+            <div class="panel-sub">Recent 14d observed + 7d AI prediction (10%–90% uncertainty band) vs GloFAS</div>
+          </div>
+        </div>
+        <div id="forecast-err" class="err-msg" style="display:none;"></div>
+        <div class="chart-box"><canvas id="forecastChart"></canvas></div>
+      </div>
+
+      <!-- NEW: LIVE PREDICTION VS ACTUAL VERIFICATION TRACKER -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Live Real-Time Prediction Verification (Predicted vs. Actual)</div>
+            <div class="panel-sub">Daily AI forecasts are locked before each target date and auto-scored against real-time flow</div>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" id="tab-prospective" onclick="switchVerifTab('prospective')">Live Prospective Log</button>
+            <button class="tab-btn" id="tab-rolling" onclick="switchVerifTab('rolling')">5-Day Causal Check</button>
           </div>
         </div>
 
-        <!-- NeuralProphet 7-Day Forecast Chart -->
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <div class="panel-title">NeuralProphet 7-Day Sungai Pahang Discharge Forecast</div>
-              <div class="panel-sub">Recent 14d observed + 7d AI prediction (10%–90% uncertainty band) vs GloFAS</div>
-            </div>
+        <div class="verif-stats">
+          <div class="vstat">
+            <div class="k">LOCKED FORECASTS</div>
+            <div class="v" id="vs-logged">0</div>
           </div>
-          <div id="np-warning" class="status-note"></div>
-          <div class="chart-wrap"><canvas id="floodChart"></canvas></div>
+          <div class="vstat">
+            <div class="k" id="vs-acc-label">AVG REAL-TIME ACCURACY</div>
+            <div class="v" id="vs-acc">--%</div>
+          </div>
+          <div class="vstat">
+            <div class="k">ALERT CALL MATCH RATE</div>
+            <div class="v" id="vs-match">--%</div>
+          </div>
         </div>
 
-        <!-- 48-Hour Coastal Weather & Tide Chart -->
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <div class="panel-title">Next 48-Hour Coastal Rainfall & Sea Level (Kuala Pahang)</div>
-              <div class="panel-sub">Hourly precipitation (mm) + sea-level height MSL (m)</div>
-            </div>
-          </div>
-          <div class="chart-wrap"><canvas id="coastalChart"></canvas></div>
-        </div>
-
-        <!-- NeuralProphet Validation Metrics -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">Model Validation (Held-Out Oct 2024 – Dec 2026 Monsoons)</div>
-            <div class="panel-sub">NeuralProphet vs Persistence Baseline</div>
-          </div>
-          <table class="eval-table">
+        <div style="overflow-x:auto;">
+          <table>
             <thead>
               <tr>
-                <th>Horizon</th>
-                <th>NP MAE (m³/s)</th>
-                <th>NP RMSE</th>
-                <th>NP R²</th>
-                <th>Baseline MAE</th>
+                <th>Target Date</th>
+                <th>Lead</th>
+                <th>Predicted</th>
+                <th>Actual (RT)</th>
+                <th>Accuracy</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody id="eval-body">
-              <tr><td colspan="5" style="color:var(--muted)">Loading validation metrics…</td></tr>
+            <tbody id="verif-tbody">
+              <tr><td colspan="6" style="color:var(--muted);">Loading verification log...</td></tr>
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Next 48-Hour Coastal Rainfall & Sea Level (Kuala Pahang)</div>
+            <div class="panel-sub">Hourly precipitation (mm) + sea-level height MSL (m)</div>
+          </div>
+        </div>
+        <div class="chart-box-sm"><canvas id="coastalChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Model Validation (Held-Out Oct 2024 – Dec 2026 Monsoons)</div>
+          </div>
+          <div class="panel-sub">NeuralProphet vs Persistence Baseline</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Horizon</th>
+              <th>NP MAE (m³/s)</th>
+              <th>NP RMSE</th>
+              <th>NP R²</th>
+              <th>Baseline MAE</th>
+            </tr>
+          </thead>
+          <tbody id="val-tbody">
+            <tr><td><strong>1-Day Ahead</strong></td><td>80.71</td><td>155.71</td><td style="color:var(--accent);font-weight:700;">0.9717</td><td>104.49</td></tr>
+            <tr><td><strong>3-Day Ahead</strong></td><td>224.78</td><td>383.33</td><td style="color:var(--accent);font-weight:700;">0.8286</td><td>274.06</td></tr>
+            <tr><td><strong>7-Day Ahead</strong></td><td>426.15</td><td>634.12</td><td style="color:var(--accent);font-weight:700;">0.531</td><td>448.78</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
 
   <script>
-    // Initialize Leaflet Map centered on Kuantan-Pekan coastline
-    const map = L.map('map', { zoomControl: true }).setView([3.63, 103.38], 11);
-
-   const darkBase = L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 16
-      }),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16
-      })
-    ]);
-    const satBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 19
-    });
-    const osmBase = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19
-    });
-    darkBase.addTo(map);
-
-    L.control.layers(
-      { 'Dark Basemap': darkBase, 'Satellite Imagery': satBase, 'OpenStreetMap': osmBase },
-      {},
-      { position: 'topright' }
-    ).addTo(map);
-
-    // Monitoring station reference markers
-    L.circleMarker([3.525, 103.325], {
-      radius: 7, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.9, weight: 2
-    }).addTo(map).bindPopup('<b>Sungai Pahang GloFAS Node</b><br>Lat 3.525, Lon 103.325<br>NeuralProphet Forecast Station');
-
-    L.circleMarker([3.53, 103.42], {
-      radius: 7, color: '#facc15', fillColor: '#ca8a04', fillOpacity: 0.9, weight: 2
-    }).addTo(map).bindPopup('<b>Kuala Pahang Coastal Weather Node</b><br>Lat 3.53, Lon 103.42<br>Hourly Rain, Wind & Tide Telemetry');
-
-    const geeLayers = {};
-    const swatchColors = {
-      exposure: '#FF00FF',
-      svm_flood: '#2563EB',
-      shoreline_2019: '#FACC15',
-      shoreline_2025: '#EF4444',
-      erosion: '#FF2E2E',
-      accretion: '#22C55E'
+    const SWATCH_COLORS = {
+      exposure: "#FF00FF",
+      svm_flood: "#2563EB",
+      shoreline_2019: "#FACC15",
+      shoreline_2025: "#EF4444",
+      erosion: "#FF2E2E",
+      accretion: "#22C55E"
     };
 
-    document.getElementById('opacity-slider').addEventListener('input', (e) => {
-      const op = parseFloat(e.target.value);
-      Object.values(geeLayers).forEach(layer => layer.setOpacity(op));
+    const darkBase = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Tiles © Esri" }
+    );
+    const darkLabels = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+    );
+    const satBase = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Tiles © Esri" }
+    );
+    const darkGroup = L.layerGroup([darkBase, darkLabels]);
+
+    const map = L.map("map", {
+      center: [3.55, 103.38],
+      zoom: 11,
+      layers: [darkGroup]
+    });
+    L.control.layers({ "Dark Canvas": darkGroup, "Satellite Imagery": satBase }).addTo(map);
+
+    // Monitoring station markers
+    L.circleMarker([3.525, 103.325], {
+      radius: 6, color: "#38bdf8", fillColor: "#0284c7", fillOpacity: 0.9, weight: 2
+    }).addTo(map).bindPopup("<strong>Sungai Pahang River Point</strong><br/>GloFAS + NeuralProphet Forecast Gauge");
+
+    L.circleMarker([3.53, 103.42], {
+      radius: 6, color: "#facc15", fillColor: "#ca8a04", fillOpacity: 0.9, weight: 2
+    }).addTo(map).bindPopup("<strong>Kuala Pahang Coastal Station</strong><br/>Live Rainfall, Wind, Wave & Tide Telemetry");
+
+    let geeTileLayers = {};
+    let predictionRing = null;
+    let forecastChart = null;
+    let coastalChart = null;
+    let latestTelemetry = null;
+    let activeVerifTab = "prospective";
+
+    document.getElementById("opacity-slider").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      Object.values(geeTileLayers).forEach((lyr) => lyr.setOpacity(val));
     });
 
-    let floodChart = null;
-    let coastalChart = null;
+    document.getElementById("sim-day").addEventListener("change", (e) => {
+      document.getElementById("lbl-day").textContent = `Day +${parseInt(e.target.value, 10) + 1}`;
+    });
+    document.getElementById("sim-rain").addEventListener("input", (e) => {
+      document.getElementById("lbl-rain").textContent = `+${e.target.value} mm`;
+    });
+    document.getElementById("sim-tide").addEventListener("input", (e) => {
+      document.getElementById("lbl-tide").textContent = `+${parseFloat(e.target.value).toFixed(1)} m`;
+    });
 
     async function loadSummary() {
-      const res = await fetch('/api/summary');
+      const res = await fetch("/api/summary");
       const data = await res.json();
-      const ev = data.model_meta?.evaluation || {};
-      const tbody = document.getElementById('eval-body');
-      const rows = ['1d', '3d', '7d'].filter(k => ev[k]).map(k => {
-        const m = ev[k];
-        return `<tr>
-          <td><b>${k.replace('d', '-Day Ahead')}</b></td>
-          <td>${m.np_mae}</td>
-          <td>${m.np_rmse}</td>
-          <td style="color:#38bdf8"><b>${m.np_r2}</b></td>
-          <td style="color:var(--muted)">${m.baseline_mae}</td>
-        </tr>`;
-      }).join('');
-      tbody.innerHTML = rows || '<tr><td colspan="5">No evaluation metrics found.</td></tr>';
+      const k = data.kpis || {};
+      if (k.svm_oa) {
+        document.getElementById("kpi-svm-oa").textContent = `${k.svm_oa}% OA`;
+        document.getElementById("kpi-svm-sub").textContent = `Kappa ${k.svm_kappa} • ${k.flooded_area_km2} km² (2024 Monsoon)`;
+        document.getElementById("kpi-shore").textContent = `+${k.net_change_ha} ha Net`;
+        document.getElementById("kpi-shore-sub").textContent = `Erosion: ${k.erosion_ha} ha • Accretion: ${k.accretion_ha} ha`;
+        document.getElementById("kpi-dual").textContent = `${k.class3_dual_ha} ha`;
+        document.getElementById("kpi-dual-sub").textContent = `Class 3 Critical (${k.class3_dual_pct}% of 1 km corridor)`;
+      }
     }
 
     async function loadGeeLayers() {
-      const box = document.getElementById('layer-controls');
-      try {
-        const res = await fetch('/api/gee-layers');
-        const data = await res.json();
-        if (data.error) {
-          box.innerHTML = `<span class="status-note">GEE Error: ${data.error}</span>`;
-          return;
-        }
-        document.getElementById('sat-passes').textContent =
-          `S1 SAR: ${data.satellite_passes.sentinel1_sar} | S2 Optical: ${data.satellite_passes.sentinel2_optical}`;
-
-        // Clear existing GEE layers if refreshing
-        Object.values(geeLayers).forEach(l => map.removeLayer(l));
-        box.innerHTML = '';
-
-        const op = parseFloat(document.getElementById('opacity-slider').value);
-        data.layers.forEach(item => {
-          const tile = L.tileLayer(item.url, { opacity: op, maxZoom: 19 });
-          geeLayers[item.key] = tile;
-          if (item.default_on) tile.addTo(map);
-
-          const lbl = document.createElement('label');
-          lbl.className = 'layer-toggle';
-          lbl.innerHTML = `
-            <input type="checkbox" ${item.default_on ? 'checked' : ''} />
-            <span class="swatch" style="background:${swatchColors[item.key] || '#38bdf8'}"></span>
-            <span>${item.label}</span>
-          `;
-          lbl.querySelector('input').addEventListener('change', (ev) => {
-            if (ev.target.checked) tile.addTo(map);
-            else map.removeLayer(tile);
-          });
-          box.appendChild(lbl);
-        });
-      } catch (err) {
-        box.innerHTML = `<span class="status-note">Failed to load GEE layers: ${err.message}</span>`;
-      }
-    }
-
-    async function loadTelemetryForecast() {
-      const res = await fetch('/api/telemetry-forecast');
+      const res = await fetch("/api/gee-layers");
       const data = await res.json();
       if (data.error) {
-        document.getElementById('np-warning').textContent = 'Telemetry error: ' + data.error;
+        document.getElementById("sat-passes").textContent = "GEE Error";
+        return;
+      }
+      const sp = data.satellite_passes || {};
+      document.getElementById("sat-passes").textContent =
+        `S1 SAR: ${sp.sentinel1_sar || "N/A"} | S2 Optical: ${sp.sentinel2_optical || "N/A"}`;
+
+      const container = document.getElementById("layer-toggles");
+      container.innerHTML = "";
+      Object.values(geeTileLayers).forEach((lyr) => map.removeLayer(lyr));
+      geeTileLayers = {};
+
+      const op = parseFloat(document.getElementById("opacity-slider").value);
+      (data.layers || []).forEach((item) => {
+        const tl = L.tileLayer(item.url, { opacity: op });
+        geeTileLayers[item.key] = tl;
+        if (item.default_on) tl.addTo(map);
+
+        const lbl = document.createElement("label");
+        lbl.className = "layer-chip";
+        lbl.innerHTML = `
+          <input type="checkbox" id="chk-${item.key}" ${item.default_on ? "checked" : ""} />
+          <i class="swatch" style="background:${SWATCH_COLORS[item.key] || "#38bdf8"}"></i>
+          <span>${item.label}</span>
+        `;
+        lbl.querySelector("input").addEventListener("change", (ev) => {
+          if (ev.target.checked) tl.addTo(map);
+          else map.removeLayer(tl);
+        });
+        container.appendChild(lbl);
+      });
+    }
+
+    function renderVerificationTable() {
+      const verif = latestTelemetry?.verification || {};
+      const stats = verif.stats || {};
+      document.getElementById("vs-logged").textContent = stats.total_logged ?? 0;
+      document.getElementById("vs-acc").textContent =
+        stats.avg_accuracy_pct != null ? `${stats.avg_accuracy_pct}%` : "Awaiting Day 1";
+      document.getElementById("vs-acc-label").textContent =
+        `AVG ACCURACY (${(stats.score_source || "LIVE").toUpperCase()})`;
+      document.getElementById("vs-match").textContent =
+        stats.risk_match_rate_pct != null ? `${stats.risk_match_rate_pct}%` : "--%";
+
+      const rows = activeVerifTab === "prospective"
+        ? (verif.prospective_log || [])
+        : (verif.rolling_5d_verification || []);
+
+      const tbody = document.getElementById("verif-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No logged predictions yet. Run the GitHub Actions workflow once to lock today's forecast.</td></tr>`;
         return;
       }
 
-      document.getElementById('telemetry-time').textContent = `Updated: ${data.updated_at_myt}`;
-      const rBadge = document.getElementById('risk-badge');
-      rBadge.textContent = data.risk.level;
-      rBadge.style.background = data.risk.color;
-      document.getElementById('risk-detail').textContent = `Peak 7d: ${data.peak_7d_m3s} m³/s • ${data.risk.detail}`;
+      tbody.innerHTML = rows.slice(0, 9).map((r) => {
+        const isVer = r.status === "VERIFIED";
+        const badge = isVer
+          ? `<span class="pill pill-verified">VERIFIED</span>`
+          : `<span class="pill pill-pending">LOCKED • AWAITING RT</span>`;
+        const actualTxt = r.actual_m3s != null ? `${r.actual_m3s} m³` : `<span style="color:var(--muted);">Pending</span>`;
+        const accTxt = r.accuracy_pct != null ? `<strong style="color:#4ade80;">${r.accuracy_pct}%</strong>` : `--`;
+        const issuedNote = r.issued_date ? `<div style="font-size:0.65rem;color:var(--muted);">Issued ${r.issued_date}</div>` : "";
+        return `
+          <tr>
+            <td><strong>${r.target_date}</strong>${issuedNote}</td>
+            <td>+${r.horizon_days}d</td>
+            <td>${r.predicted_m3s} m³ <span style="font-size:0.66rem;color:var(--muted);">(${r.predicted_risk})</span></td>
+            <td>${actualTxt}</td>
+            <td>${accTxt}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
 
-      const c = data.current;
-      document.getElementById('live-q').textContent = `${c.discharge_m3s ?? '--'} m³/s`;
-      document.getElementById('live-rain').textContent = `${c.precip_mm ?? '--'} mm | ${c.temp_c ?? '--'}°C`;
-      document.getElementById('live-wind').textContent = `${c.wind_kmh ?? '--'} / ${c.gusts_kmh ?? '--'} km/h`;
-      document.getElementById('live-wave').textContent = c.wave_m !== null ? `${c.wave_m} m` : 'N/A';
-      document.getElementById('live-sea').textContent = c.sea_level_m !== null ? `${c.sea_level_m} m` : 'N/A';
-      document.getElementById('live-peak').textContent = `${data.peak_7d_m3s} m³/s`;
+    function switchVerifTab(tab) {
+      activeVerifTab = tab;
+      document.getElementById("tab-prospective").classList.toggle("active", tab === "prospective");
+      document.getElementById("tab-rolling").classList.toggle("active", tab === "rolling");
+      renderVerificationTable();
+    }
 
-      document.getElementById('np-warning').textContent = data.np_error ? `Model note: ${data.np_error}` : '';
-
-      // Build Sungai Pahang Forecast Chart
-      const hist = data.recent_discharge || [];
+    function renderForecastChart(data) {
+      const recent = data.recent_discharge || [];
       const fc = data.forecast_7d || [];
-      const labels = [...hist.map(d => d.date.slice(5)), ...fc.map(d => d.date.slice(5))];
+      const th = data.thresholds || {};
+      const labels = [...recent.map((r) => r.date.slice(5)), ...fc.map((f) => f.date.slice(5))];
 
-      const histSeries = [...hist.map(d => d.y), ...fc.map(() => null)];
-      const lastHistVal = hist.length ? hist[hist.length - 1].y : null;
-      const npSeries = [...hist.slice(0, -1).map(() => null), lastHistVal, ...fc.map(d => d.yhat)];
-      const q90Series = [...hist.slice(0, -1).map(() => null), lastHistVal, ...fc.map(d => d.q90)];
-      const q10Series = [...hist.slice(0, -1).map(() => null), lastHistVal, ...fc.map(d => d.q10)];
-      const glofasSeries = [...hist.slice(0, -1).map(() => null), lastHistVal, ...fc.map(d => d.glofas)];
+      const recSeries = [...recent.map((r) => r.y), ...fc.map(() => null)];
+      const anchor = recent.length ? recent[recent.length - 1].y : null;
+      const pad = recent.length ? recent.slice(0, -1).map(() => null) : [];
+      const yhatSeries = recent.length ? [...pad, anchor, ...fc.map((f) => f.yhat)] : fc.map((f) => f.yhat);
+      const q90Series = recent.length ? [...pad, anchor, ...fc.map((f) => f.q90)] : fc.map((f) => f.q90);
+      const q10Series = recent.length ? [...pad, anchor, ...fc.map((f) => f.q10)] : fc.map((f) => f.q10);
+      const glofasSeries = recent.length ? [...pad, anchor, ...fc.map((f) => f.glofas)] : fc.map((f) => f.glofas);
 
-      const p75 = data.thresholds?.alert_p75 || 1327.9;
-      const p95 = data.thresholds?.danger_p95 || 2648.1;
+      const p75Line = labels.map(() => th.alert_p75 || 1327.9);
+      const p95Line = labels.map(() => th.danger_p95 || 2648.1);
 
-      if (floodChart) floodChart.destroy();
-      floodChart = new Chart(document.getElementById('floodChart'), {
-        type: 'line',
+      if (forecastChart) forecastChart.destroy();
+      forecastChart = new Chart(document.getElementById("forecastChart"), {
+        type: "line",
         data: {
           labels,
           datasets: [
-            {
-              label: 'Recent Discharge (m³/s)',
-              data: histSeries,
-              borderColor: '#38bdf8',
-              backgroundColor: '#38bdf8',
-              borderWidth: 2,
-              pointRadius: 2,
-              tension: 0.25
-            },
-            {
-              label: 'NP 90% Upper',
-              data: q90Series,
-              borderColor: 'rgba(249,115,22,0.25)',
-              backgroundColor: 'rgba(249,115,22,0.16)',
-              borderWidth: 1,
-              pointRadius: 0,
-              fill: '+1',
-              tension: 0.25
-            },
-            {
-              label: 'NP 10% Lower',
-              data: q10Series,
-              borderColor: 'rgba(249,115,22,0.25)',
-              borderWidth: 1,
-              pointRadius: 0,
-              fill: false,
-              tension: 0.25
-            },
-            {
-              label: 'NeuralProphet 7d Forecast',
-              data: npSeries,
-              borderColor: '#f97316',
-              backgroundColor: '#f97316',
-              borderWidth: 2.5,
-              pointRadius: 3,
-              tension: 0.25
-            },
-            {
-              label: 'GloFAS Reference',
-              data: glofasSeries,
-              borderColor: '#a78bfa',
-              borderDash: [4, 4],
-              borderWidth: 1.5,
-              pointRadius: 0,
-              tension: 0.25
-            },
-            {
-              label: `Alert P75 (${p75})`,
-              data: labels.map(() => p75),
-              borderColor: 'rgba(234,179,8,0.65)',
-              borderDash: [6, 4],
-              borderWidth: 1.2,
-              pointRadius: 0
-            },
-            {
-              label: `Danger P95 (${p95})`,
-              data: labels.map(() => p95),
-              borderColor: 'rgba(239,68,68,0.75)',
-              borderDash: [6, 4],
-              borderWidth: 1.2,
-              pointRadius: 0
-            }
+            { label: "Recent Observed (m³/s)", data: recSeries, borderColor: "#38bdf8", backgroundColor: "#38bdf8", borderWidth: 2.2, pointRadius: 2.5, tension: 0.25 },
+            { label: "NP 90% Upper", data: q90Series, borderColor: "transparent", backgroundColor: "rgba(249,115,22,0.18)", fill: "+1", pointRadius: 0, tension: 0.25 },
+            { label: "NP 10% Lower", data: q10Series, borderColor: "transparent", fill: false, pointRadius: 0, tension: 0.25 },
+            { label: "NeuralProphet 7d Forecast", data: yhatSeries, borderColor: "#f97316", backgroundColor: "#f97316", borderWidth: 2.6, pointRadius: 3, tension: 0.25 },
+            { label: "GloFAS Reference", data: glofasSeries, borderColor: "#c084fc", borderDash: [4, 4], borderWidth: 1.7, pointRadius: 0, tension: 0.25 },
+            { label: `Alert P75 (${th.alert_p75 || 1327.9})`, data: p75Line, borderColor: "#eab308", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 },
+            { label: `Danger P95 (${th.danger_p95 || 2648.1})`, data: p95Line, borderColor: "#ef4444", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
+          interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 10 } } }
+            legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } }
           },
           scales: {
-            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } },
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(30,45,74,0.45)" } },
             y: {
-              beginAtZero: true,
-              title: { display: true, text: 'Discharge (m³/s)', color: '#94a3b8', font: { size: 10 } },
-              ticks: { color: '#94a3b8', font: { size: 10 } },
-              grid: { color: '#1e293b' }
+              title: { display: true, text: "Discharge (m³/s)", color: "#94a3b8", font: { size: 10 } },
+              ticks: { color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(30,45,74,0.45)" }
             }
           }
         }
       });
+    }
 
-      // Build 48-Hour Coastal Rain & Sea-Level Chart
-      const h48 = data.hourly_48h;
+    function renderCoastalChart(h) {
       if (coastalChart) coastalChart.destroy();
-      coastalChart = new Chart(document.getElementById('coastalChart'), {
+      coastalChart = new Chart(document.getElementById("coastalChart"), {
         data: {
-          labels: h48.labels,
+          labels: h.labels || [],
           datasets: [
             {
-              type: 'bar',
-              label: 'Rainfall (mm/h)',
-              data: h48.precip_mm,
-              backgroundColor: 'rgba(56,189,248,0.65)',
-              yAxisID: 'yRain'
+              type: "bar",
+              label: "Rainfall (mm/h)",
+              data: h.precip_mm || [],
+              backgroundColor: "rgba(56, 189, 248, 0.72)",
+              yAxisID: "yRain"
             },
             {
-              type: 'line',
-              label: 'Sea Level MSL (m)',
-              data: h48.sea_level_m,
-              borderColor: '#34d399',
+              type: "line",
+              label: "Sea Level MSL (m)",
+              data: h.sea_level_m || [],
+              borderColor: "#22c55e",
+              backgroundColor: "#22c55e",
               borderWidth: 2,
               pointRadius: 0,
-              tension: 0.3,
-              yAxisID: 'ySea'
+              tension: 0.35,
+              yAxisID: "ySea"
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 10 } } }
-          },
+          plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } },
           scales: {
-            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: '#1e293b' } },
+            x: { ticks: { color: "#94a3b8", maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
             yRain: {
-              position: 'left',
+              position: "left",
               beginAtZero: true,
-              title: { display: true, text: 'Rain (mm/h)', color: '#38bdf8', font: { size: 10 } },
-              ticks: { color: '#94a3b8', font: { size: 10 } },
-              grid: { color: '#1e293b' }
+              title: { display: true, text: "Rain (mm/h)", color: "#38bdf8", font: { size: 10 } },
+              ticks: { color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(30,45,74,0.4)" }
             },
             ySea: {
-              position: 'right',
-              title: { display: true, text: 'Sea Level (m)', color: '#34d399', font: { size: 10 } },
-              ticks: { color: '#94a3b8', font: { size: 10 } },
+              position: "right",
+              title: { display: true, text: "Sea Level (m)", color: "#22c55e", font: { size: 10 } },
+              ticks: { color: "#94a3b8", font: { size: 10 } },
               grid: { drawOnChartArea: false }
             }
           }
@@ -634,10 +784,109 @@
       });
     }
 
-    function loadAll() {
-      loadSummary();
-      loadGeeLayers();
-      loadTelemetryForecast();
+    async function runScenarioPrediction() {
+      const day_index = parseInt(document.getElementById("sim-day").value || "0", 10);
+      const extra_rain_mm = parseFloat(document.getElementById("sim-rain").value || "0");
+      const extra_tide_m = parseFloat(document.getElementById("sim-tide").value || "0");
+
+      const res = await fetch("/api/predict-scenario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ day_index, extra_rain_mm, extra_tide_m })
+      });
+      const pred = await res.json();
+      if (pred.error) return;
+
+      document.getElementById("sim-q").textContent = `${pred.predicted_m3s} m³/s`;
+      const badge = document.getElementById("sim-risk-badge");
+      badge.textContent = pred.compound_coastal_alert ? `${pred.risk.level} + COMPOUND TIDE` : pred.risk.level;
+      badge.style.background = pred.risk.color;
+
+      document.getElementById("sim-range").textContent =
+        `Target ${pred.target_date} (Day +${pred.horizon_days}) • 10%–90% Band: ${pred.q10_m3s} – ${pred.q90_m3s} m³/s`;
+      document.getElementById("sim-zone").textContent = pred.impacted_zone;
+      document.getElementById("sim-advisory").textContent = pred.advisory;
+      document.getElementById("sim-exposure").textContent = `Exposure Scope: ${pred.estimated_exposure}`;
+
+      // Update Map Banner & Highlight Relevant GEE Layers + Pulse Circle
+      const banner = document.getElementById("map-pred-banner");
+      banner.style.borderLeftColor = pred.risk.color;
+      banner.innerHTML = `
+        <span><strong>Predicted (${pred.target_date}, Day +${pred.horizon_days}):</strong> ${pred.predicted_m3s} m³/s — ${pred.impacted_zone}</span>
+        <span class="risk-badge" style="background:${pred.risk.color};font-size:0.72rem;padding:2px 9px;">${pred.risk.level}</span>
+      `;
+
+      const action = pred.map_action || {};
+      if (predictionRing) map.removeLayer(predictionRing);
+      predictionRing = L.circle(action.center || [3.528, 103.385], {
+        radius: action.radius_m || 3000,
+        color: action.color || "#eab308",
+        fillColor: action.color || "#eab308",
+        fillOpacity: 0.16,
+        weight: 2.5,
+        dashArray: "6, 4"
+      }).addTo(map).bindPopup(
+        `<strong>AI Predicted Risk (${pred.target_date})</strong><br/>` +
+        `Projected Flow: <b>${pred.predicted_m3s} m³/s</b> (${pred.risk.level})<br/>` +
+        `Scenario: +${pred.extra_rain_mm} mm rain, +${pred.extra_tide_m} m tide`
+      );
+
+      // Sync recommended GEE layers automatically
+      const wanted = new Set(action.highlight_layers || []);
+      Object.entries(geeTileLayers).forEach(([key, lyr]) => {
+        const chk = document.getElementById(`chk-${key}`);
+        if (wanted.has(key)) {
+          if (!map.hasLayer(lyr)) lyr.addTo(map);
+          if (chk) chk.checked = true;
+        }
+      });
+    }
+
+    async function loadTelemetryAndForecast() {
+      const res = await fetch("/api/telemetry-forecast");
+      const data = await res.json();
+      latestTelemetry = data;
+
+      if (data.error) {
+        const el = document.getElementById("forecast-err");
+        el.style.display = "block";
+        el.textContent = `Telemetry error: ${data.error}`;
+        return;
+      }
+      document.getElementById("forecast-err").style.display = "none";
+      document.getElementById("tele-updated").textContent = data.updated_at_myt || "Live";
+
+      // Risk KPI
+      const risk = data.risk || { level: "NORMAL", color: "#22c55e", detail: "" };
+      const rBadge = document.getElementById("kpi-risk-badge");
+      rBadge.textContent = risk.level;
+      rBadge.style.background = risk.color;
+      document.getElementById("kpi-risk-sub").textContent = `Peak 7d: ${data.peak_7d_m3s} m³/s • ${risk.detail}`;
+
+      // Live Telemetry cards
+      const c = data.current || {};
+      document.getElementById("t-flow").textContent = c.discharge_m3s != null ? `${c.discharge_m3s} m³/s` : "-- m³/s";
+      document.getElementById("t-rain").textContent = `${c.precip_mm ?? "--"} mm | ${c.temp_c ?? "--"}°C`;
+      document.getElementById("t-wind").textContent = `${c.wind_kmh ?? "--"} / ${c.gusts_kmh ?? "--"} km/h`;
+      document.getElementById("t-wave").textContent = c.wave_m != null ? `${c.wave_m} m` : "-- m";
+      document.getElementById("t-sea").textContent = c.sea_level_m != null ? `${c.sea_level_m} m` : "-- m";
+      document.getElementById("t-peak").textContent = data.peak_7d_m3s != null ? `${data.peak_7d_m3s} m³/s` : "-- m³/s";
+
+      // Populate scenario day selector
+      const sel = document.getElementById("sim-day");
+      sel.innerHTML = (data.forecast_7d || []).map((f, i) =>
+        `<option value="${i}">Day +${i + 1} (${f.date}) — ${f.yhat} m³/s</option>`
+      ).join("");
+
+      renderForecastChart(data);
+      renderCoastalChart(data.hourly_48h || {});
+      renderVerificationTable();
+      await runScenarioPrediction();
+    }
+
+    async function loadAll() {
+      await Promise.all([loadSummary(), loadGeeLayers()]);
+      await loadTelemetryAndForecast();
     }
 
     loadAll();
