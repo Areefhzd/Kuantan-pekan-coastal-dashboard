@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import tempfile
@@ -10,6 +11,7 @@ import requests
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 MYT = timezone(timedelta(hours=8))
 PROJECT_ID = "winged-bliss-286201"
@@ -17,6 +19,7 @@ ASSET_PREFIX = f"projects/{PROJECT_ID}/assets/"
 KEY_PATH = "gee-key.json"
 META_PATH = "models/model_meta.json"
 FORECAST_PATH = "models/latest_forecast.json"
+LOG_PATH = "models/prediction_log.json"
 
 THESIS_KPIS = {
     "svm_oa": 94.93,
@@ -39,6 +42,12 @@ model_meta = {}
 gee_initialized = False
 gee_cache = {"expires": 0, "data": None}
 telemetry_cache = {"expires": 0, "data": None}
+
+
+class ScenarioRequest(BaseModel):
+    day_index: int = 0
+    extra_rain_mm: float = 0.0
+    extra_tide_m: float = 0.0
 
 
 def init_services():
@@ -201,7 +210,6 @@ def _classify_risk(peak_q: float, thresholds: dict) -> dict:
 
 
 def _fetch_weather(lat: float, lon: float, now_hour: datetime):
-    # Primary: Open-Meteo
     try:
         r = requests.get(
             "https://api.open-meteo.com/v1/forecast",
@@ -231,7 +239,6 @@ def _fetch_weather(lat: float, lon: float, now_hour: datetime):
     except Exception as e:
         print("Open-Meteo weather fallback triggered:", e)
 
-    # Backup: MET Norway (free, global, no shared-IP 429)
     try:
         r = requests.get(
             "https://api.met.no/weatherapi/locationforecast/2.0/compact",
@@ -336,6 +343,62 @@ def _fetch_river(lat: float, lon: float) -> list:
     return []
 
 
+def _load_and_reconcile_log(recent_discharge: list, thresholds: dict) -> dict:
+    log_data = {"last_updated_myt": None, "prospective_log": [], "rolling_5d_verification": []}
+    if os.path.exists(LOG_PATH):
+        try:
+            with open(LOG_PATH, "r") as f:
+                log_data = copy.deepcopy(json.load(f))
+        except Exception as e:
+            print("Failed to load prediction_log.json:", e)
+
+    obs_map = {row["date"]: row["y"] for row in recent_discharge}
+    prospective = log_data.get("prospective_log", [])
+    for entry in prospective:
+        t_date = entry.get("target_date")
+        if entry.get("status") != "VERIFIED" and t_date in obs_map:
+            actual = float(obs_map[t_date])
+            pred_val = float(entry["predicted_m3s"])
+            abs_err = abs(pred_val - actual)
+            pct_err = (abs_err / actual * 100.0) if actual > 0 else 0.0
+            acc = max(0.0, 100.0 - pct_err)
+            act_risk = _classify_risk(actual, thresholds)["level"]
+            entry["actual_m3s"] = round(actual, 1)
+            entry["actual_risk"] = act_risk
+            entry["abs_error_m3s"] = round(abs_err, 1)
+            entry["accuracy_pct"] = round(acc, 1)
+            entry["risk_match"] = entry.get("predicted_risk") == act_risk
+            entry["status"] = "VERIFIED"
+
+    verified_prospective = [e for e in prospective if e.get("status") == "VERIFIED"]
+    rolling = log_data.get("rolling_5d_verification", [])
+    scored_pool = verified_prospective if verified_prospective else rolling
+    avg_acc = (
+        round(sum(e["accuracy_pct"] for e in scored_pool) / len(scored_pool), 1)
+        if scored_pool
+        else None
+    )
+    risk_match_rate = (
+        round(sum(1 for e in scored_pool if e.get("risk_match")) / len(scored_pool) * 100.0, 1)
+        if scored_pool
+        else None
+    )
+
+    return {
+        "last_updated_myt": log_data.get("last_updated_myt"),
+        "prospective_log": prospective,
+        "rolling_5d_verification": rolling,
+        "stats": {
+            "total_logged": len(prospective),
+            "verified_prospective_count": len(verified_prospective),
+            "pending_prospective_count": len(prospective) - len(verified_prospective),
+            "avg_accuracy_pct": avg_acc,
+            "risk_match_rate_pct": risk_match_rate,
+            "score_source": "Live Prospective" if verified_prospective else "5-Day Causal Check",
+        },
+    }
+
+
 @app.get("/api/telemetry-forecast")
 def get_telemetry_and_forecast():
     now = time.time()
@@ -347,6 +410,7 @@ def get_telemetry_and_forecast():
     weather_lat = model_meta.get("weather_lat", 3.53)
     weather_lon = model_meta.get("weather_lon", 103.42)
     marine_lat, marine_lon = 3.53, 103.50
+    thresholds = model_meta.get("thresholds_m3s", {})
 
     try:
         fc_data = {}
@@ -389,10 +453,12 @@ def get_telemetry_and_forecast():
         )
 
         peak_7d = max([cur_q] + [p["yhat"] for p in np_forecast])
-        risk = _classify_risk(peak_7d, model_meta.get("thresholds_m3s", {}))
+        risk = _classify_risk(peak_7d, thresholds)
+        verification = _load_and_reconcile_log(recent_discharge, thresholds)
 
         payload = {
             "updated_at_myt": datetime.now(MYT).strftime("%Y-%m-%d %H:%M MYT"),
+            "forecast_generated_at_myt": fc_data.get("generated_at_myt"),
             "risk": risk,
             "peak_7d_m3s": round(peak_7d, 1),
             "current": {
@@ -407,7 +473,8 @@ def get_telemetry_and_forecast():
             "recent_discharge": recent_discharge,
             "forecast_7d": np_forecast,
             "np_error": np_error,
-            "thresholds": model_meta.get("thresholds_m3s", {}),
+            "thresholds": thresholds,
+            "verification": verification,
             "hourly_48h": {
                 "labels": labels,
                 "precip_mm": precip_48,
@@ -416,8 +483,99 @@ def get_telemetry_and_forecast():
             },
         }
         telemetry_cache["data"] = payload
-        telemetry_cache["expires"] = now + 1800
+        telemetry_cache["expires"] = now + 900
         return payload
     except Exception as e:
         traceback.print_exc()
         return {"error": str(e)}
+
+
+@app.post("/api/predict-scenario")
+def predict_scenario(req: ScenarioRequest):
+    """Interactive flood & compound coastal risk prediction linked to map layers."""
+    thresholds = model_meta.get("thresholds_m3s", {})
+    fc_list = []
+    if os.path.exists(FORECAST_PATH):
+        with open(FORECAST_PATH, "r") as f:
+            fc_list = json.load(f).get("forecast_7d", [])
+
+    if not fc_list:
+        return {"error": "No NeuralProphet forecast available yet."}
+
+    idx = max(0, min(req.day_index, len(fc_list) - 1))
+    day_fc = fc_list[idx]
+    extra_rain = max(0.0, min(float(req.extra_rain_mm), 200.0))
+    extra_tide = max(0.0, min(float(req.extra_tide_m), 1.5))
+
+    # Calibrated catchment runoff sensitivity (~5.8 m3/s per additional mm regional rain)
+    rain_boost = round(extra_rain * 5.8, 1)
+    # High coastal sea level creates backwater impedance near Kuala Pahang estuary
+    tide_backwater_boost = round(extra_tide * 160.0, 1)
+
+    base_q = float(day_fc["yhat"])
+    predicted_q = round(base_q + rain_boost + tide_backwater_boost, 1)
+    q10_adj = round(float(day_fc["q10"]) + rain_boost * 0.8 + tide_backwater_boost * 0.7, 1)
+    q90_adj = round(float(day_fc["q90"]) + rain_boost * 1.2 + tide_backwater_boost * 1.2, 1)
+
+    risk = _classify_risk(predicted_q, thresholds)
+    compound_alert = predicted_q >= thresholds.get("alert_p75", 1327.9) and extra_tide >= 0.4
+
+    if risk["level"] == "DANGER":
+        zone = "Severe Sungai Pahang Floodplain + Class 3 Dual-Hazard Corridor"
+        est_exposure = "Up to 114.42 km² floodplain & 726.27 ha critical dual-hazard coast"
+        layers = ["exposure", "svm_flood", "erosion"]
+        radius_m = 6500
+        advisory = (
+            "Critical flood warning: projected discharge exceeds P95 monsoon danger threshold. "
+            "Prioritize evacuation monitoring across Pekan lowland & Kuala Pahang estuary."
+        )
+    elif risk["level"] == "WARNING":
+        zone = "Lower Sungai Pahang Banks + Class 1/3 Coastal Exposure Zones"
+        est_exposure = "High risk across 930.44 ha flood-only & 726.27 ha dual-hazard zones"
+        layers = ["exposure", "svm_flood"]
+        radius_m = 4800
+        advisory = (
+            "Flood warning: discharge exceeds P90 threshold. Riverbank overflow and coastal "
+            "drainage backwater likely during high tide."
+        )
+    elif risk["level"] == "ALERT":
+        zone = "Pekan River Corridor & Kuala Pahang Estuary"
+        est_exposure = "Elevated monitoring across 726.27 ha Class 3 dual-hazard corridor"
+        layers = ["exposure", "svm_flood"]
+        radius_m = 3400
+        advisory = (
+            "Alert level active: discharge exceeds P75 monsoon baseline. Continue hourly "
+            "tracking of upstream rainfall and tidal backwater."
+        )
+    else:
+        zone = "Normal Baseline (Pekan / Kuala Pahang Monitoring Corridor)"
+        est_exposure = "Routine shoreline erosion monitoring (99.24 ha historical erosion)"
+        layers = ["exposure"]
+        radius_m = 2000
+        advisory = (
+            "Normal hydrological conditions projected. No immediate fluvial flood threat."
+        )
+
+    return {
+        "target_date": day_fc["date"],
+        "horizon_days": idx + 1,
+        "base_yhat_m3s": base_q,
+        "base_precip_mm": day_fc.get("precip_mm", 0.0),
+        "extra_rain_mm": extra_rain,
+        "extra_tide_m": extra_tide,
+        "predicted_m3s": predicted_q,
+        "q10_m3s": q10_adj,
+        "q90_m3s": q90_adj,
+        "risk": risk,
+        "compound_coastal_alert": compound_alert,
+        "impacted_zone": zone,
+        "estimated_exposure": est_exposure,
+        "advisory": advisory,
+        "map_action": {
+            "highlight_layers": layers,
+            "center": [3.528, 103.385],
+            "zoom": 12 if risk["level"] in ("WARNING", "DANGER") else 11,
+            "radius_m": radius_m,
+            "color": risk["color"],
+        },
+    }
