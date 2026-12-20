@@ -20,11 +20,11 @@ jobs:
         run: |
           pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
           pip install --no-cache-dir "numpy<2" "pandas<3" "scipy<1.16" neuralprophet==0.9.0 requests
-      - name: Run 7-day forecast
+      - name: Run 7-day forecast and live verification log
         run: python update_forecast.py
-      - name: Commit updated forecast
+      - name: Commit updated forecast and verification log
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models/latest_forecast.json
-          git diff --staged --quiet || (git commit -m "Update daily Sungai Pahang forecast" && git push)
+          git add models/latest_forecast.json models/prediction_log.json
+          git diff --staged --quiet || (git commit -m "Update daily forecast and live verification log" && git push)
