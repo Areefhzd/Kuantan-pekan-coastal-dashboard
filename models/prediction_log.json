@@ -1,9 +1,9 @@
 {
-  "last_updated_myt": "2026-12-21 07:04 MYT",
+  "last_updated_myt": "2026-12-21 09:57 MYT",
   "prospective_log": [
     {
       "issued_date": "2026-12-21",
-      "issued_at_myt": "2026-12-21 07:04 MYT",
+      "issued_at_myt": "2026-12-21 09:57 MYT",
       "target_date": "2026-12-28",
       "horizon_days": 7,
       "predicted_m3s": 1422.4,
@@ -19,7 +19,7 @@
     },
     {
       "issued_date": "2026-12-21",
-      "issued_at_myt": "2026-12-21 07:04 MYT",
+      "issued_at_myt": "2026-12-21 09:57 MYT",
       "target_date": "2026-12-24",
       "horizon_days": 3,
       "predicted_m3s": 1570.9,
@@ -35,7 +35,7 @@
     },
     {
       "issued_date": "2026-12-21",
-      "issued_at_myt": "2026-12-21 07:04 MYT",
+      "issued_at_myt": "2026-12-21 09:57 MYT",
       "target_date": "2026-12-22",
       "horizon_days": 1,
       "predicted_m3s": 1516.3,
