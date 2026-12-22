@@ -1,6 +1,22 @@
 {
-  "last_updated_myt": "2026-12-21 09:57 MYT",
+  "last_updated_myt": "2026-12-22 09:39 MYT",
   "prospective_log": [
+    {
+      "issued_date": "2026-12-22",
+      "issued_at_myt": "2026-12-22 09:39 MYT",
+      "target_date": "2026-12-29",
+      "horizon_days": 7,
+      "predicted_m3s": 1371.3,
+      "q10": 976.2,
+      "q90": 2519.7,
+      "predicted_risk": "ALERT",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
     {
       "issued_date": "2026-12-21",
       "issued_at_myt": "2026-12-21 09:57 MYT",
@@ -9,6 +25,22 @@
       "predicted_m3s": 1422.4,
       "q10": 1040.3,
       "q90": 2560.7,
+      "predicted_risk": "ALERT",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
+    {
+      "issued_date": "2026-12-22",
+      "issued_at_myt": "2026-12-22 09:39 MYT",
+      "target_date": "2026-12-25",
+      "horizon_days": 3,
+      "predicted_m3s": 1560.7,
+      "q10": 1347.7,
+      "q90": 2372.0,
       "predicted_risk": "ALERT",
       "actual_m3s": null,
       "actual_risk": null,
@@ -34,6 +66,22 @@
       "status": "PENDING"
     },
     {
+      "issued_date": "2026-12-22",
+      "issued_at_myt": "2026-12-22 09:39 MYT",
+      "target_date": "2026-12-23",
+      "horizon_days": 1,
+      "predicted_m3s": 1575.6,
+      "q10": 1502.1,
+      "q90": 2248.7,
+      "predicted_risk": "ALERT",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
+    {
       "issued_date": "2026-12-21",
       "issued_at_myt": "2026-12-21 09:57 MYT",
       "target_date": "2026-12-22",
@@ -42,12 +90,13 @@
       "q10": 1403.2,
       "q90": 2117.1,
       "predicted_risk": "ALERT",
-      "actual_m3s": null,
-      "actual_risk": null,
-      "abs_error_m3s": null,
-      "accuracy_pct": null,
-      "risk_match": null,
-      "status": "PENDING"
+      "actual_m3s": 1481.5,
+      "actual_risk": "ALERT",
+      "abs_error_m3s": 34.8,
+      "accuracy_pct": 97.7,
+      "risk_match": true,
+      "status": "VERIFIED",
+      "verified_at_myt": "2026-12-22 09:39 MYT"
     }
   ],
   "rolling_5d_verification": []
