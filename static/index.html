@@ -210,7 +210,6 @@
     .panel-title { font-size: 0.96rem; font-weight: 700; }
     .panel-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
 
-    /* 3-Driver Live Meter */
     .driver-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -260,7 +259,7 @@
       font-size: 0.78rem;
     }
     #map { height: 470px; width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #0b1120; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 0.72rem; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 10px; font-size: 0.72rem; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
 
     .hotspot-row { cursor: pointer; transition: background 0.15s; }
@@ -377,7 +376,7 @@
         <span data-simple="Kuantan–Pekan Live Flood & Coastline Monitor" data-tech="Kuantan–Pekan Live Compound Coastal Flood Early Warning">Kuantan–Pekan Live Flood & Coastline Monitor</span>
         <span class="live-chip"><span class="live-dot"></span>LIVE • AUTO-SYNC 10M</span>
       </h1>
-      <p data-simple="Real-time flood predictions combining live rainfall, ocean sea level & 2019–2025 shoreline erosion" data-tech="Real-Time Compound Flood Index (CCFI): Live Rainfall + Marine Sea Level/Waves + GEE Shoreline Vulnerability + NeuralProphet">Real-time flood predictions combining live rainfall, ocean sea level & 2019–2025 shoreline erosion</p>
+      <p data-simple="Live radar flood detection, 7-day predicted flood zones & shoreline erosion maps" data-tech="Live Sentinel-1 SAR Flood Detection + Dynamic MERIT HAND Forecast + Compound Coastal Flood Index (CCFI)">Live radar flood detection, 7-day predicted flood zones & shoreline erosion maps</p>
     </div>
     <div class="badges">
       <div class="mode-switch">
@@ -441,16 +440,16 @@
   <div class="main-grid">
     <!-- LEFT COLUMN -->
     <div class="col">
-      <!-- LIVE MAP WITH HOTSPOTS -->
+      <!-- LIVE MAP WITH CURRENT + PREDICTED FLOOD LAYERS -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title" data-simple="Live Flood Hotspot & Shoreline Map" data-tech="Live Compound Hotspot Map + GEE Hazard Layers">Live Flood Hotspot & Shoreline Map</div>
-              <span class="tag tag-live">LIVE HOTSPOTS</span>
-              <span class="tag tag-gee" data-simple="SATELLITE MAP" data-tech="GEE BASELINE">SATELLITE MAP</span>
+              <div class="panel-title" data-simple="Live Current & Predicted Flood Map" data-tech="Live S1 SAR Current Flood + Dynamic HAND Forecast + GEE Layers">Live Current & Predicted Flood Map</div>
+              <span class="tag tag-live">CURRENT RADAR</span>
+              <span class="tag tag-ai">7-DAY PREDICTED</span>
             </div>
-            <div class="panel-sub" data-simple="Click any glowing town circle to see its live flood score based on rain, ocean tide & eroded shoreline" data-tech="6 coastal/river nodes scored live via CCFI • Toggle GEE Sentinel-1/2 overlays below">Click any glowing town circle to see its live flood score based on rain, ocean tide & eroded shoreline</div>
+            <div class="panel-sub" data-simple="Cyan = current standing water (latest radar) • Yellow–Red = predicted 7-day flood zone • Blue = 2024 past flood" data-tech="Live Sentinel-1 ΔVV change detection (cyan) + MERIT Hydro HAND inundation proxy (yellow–red) + 2024 SVM baseline">Cyan = current standing water (latest radar) • Yellow–Red = predicted 7-day flood zone • Blue = 2024 past flood</div>
           </div>
           <div class="opacity-wrap">
             <span data-simple="Map Transparency" data-tech="Layer Opacity">Map Transparency</span>
@@ -460,9 +459,9 @@
 
         <div class="preset-bar">
           <span class="preset-lbl">Quick Views:</span>
-          <button class="btn-outline active" id="preset-flood" onclick="applyMapPreset('flood')">Live Flood Hotspots</button>
-          <button class="btn-outline" id="preset-shoreline" onclick="applyMapPreset('shoreline')">Compare Shoreline (2019 vs 2025)</button>
-          <button class="btn-outline" id="preset-both" onclick="applyMapPreset('both')">Flood + Shoreline Overlap</button>
+          <button class="btn-outline active" id="preset-live" onclick="applyMapPreset('live')">Current + Predicted Flood</button>
+          <button class="btn-outline" id="preset-compare24" onclick="applyMapPreset('compare24')">Compare vs 2024 Flood</button>
+          <button class="btn-outline" id="preset-shoreline" onclick="applyMapPreset('shoreline')">Shoreline (2019 vs 2025)</button>
         </div>
 
         <div class="layer-controls" id="layer-toggles"></div>
@@ -475,10 +474,10 @@
         <div id="map"></div>
 
         <div class="legend">
-          <span><i class="swatch" style="background:#00FFFF"></i> <span data-simple="Flood-Prone Coast (930 ha)" data-tech="Class 1: Flood-Only (930.44 ha)">Flood-Prone Coast (930 ha)</span></span>
-          <span><i class="swatch" style="background:#FFA500"></i> <span data-simple="Eroding Coast (1,793 ha)" data-tech="Class 2: Erosion-Only (1,792.91 ha)">Eroding Coast (1,793 ha)</span></span>
-          <span><i class="swatch" style="background:#FF00FF"></i> <span data-simple="Both Flood & Erosion (726 ha)" data-tech="Class 3: Dual-Hazard (726.27 ha)">Both Flood & Erosion (726 ha)</span></span>
-          <span><i class="swatch" style="background:#2563EB"></i> <span data-simple="2024 Flood Footprint" data-tech="SVM Flood Extent (10 m SAR)">2024 Flood Footprint</span></span>
+          <span><i class="swatch" style="background:#00E5FF"></i> <strong style="color:#67e8f9;">Current Flood (Latest Radar)</strong></span>
+          <span><i class="swatch" style="background:linear-gradient(90deg,#FDE047,#FB923C,#EF4444)"></i> <strong style="color:#fdba74;">Predicted Flood (Shallow → Deep)</strong></span>
+          <span><i class="swatch" style="background:#2563EB"></i> <span>2024 Past Flood (SVM)</span></span>
+          <span><i class="swatch" style="background:#FF00FF"></i> <span>Dual-Hazard Coast</span></span>
           <span><i class="swatch" style="background:#FACC15"></i> <span>2019 Shoreline</span></span>
           <span><i class="swatch" style="background:#EF4444"></i> <span>2025 Shoreline / Erosion</span></span>
         </div>
@@ -538,12 +537,12 @@
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title" data-simple="Optional What-If Storm & High-Tide Test" data-tech="Interactive Scenario Stress-Test (Map-Linked)">Optional What-If Storm & High-Tide Test</div>
+              <div class="panel-title" data-simple="What-If Storm & High-Tide Test (Redraws Predicted Map)" data-tech="Interactive Scenario Stress-Test (Dynamic HAND Tile Update)">What-If Storm & High-Tide Test (Redraws Predicted Map)</div>
               <span class="tag tag-sim">SIMULATOR</span>
             </div>
-            <div class="panel-sub" data-simple="At 0, shows the real forecast. Drag sliders only if you want to test an extreme storm or king tide." data-tech="0 mm / 0.0 m = baseline live forecast • Perturbs rainfall & tidal surge sensitivity">At 0, shows the real forecast. Drag sliders only if you want to test an extreme storm or king tide.</div>
+            <div class="panel-sub" data-simple="Drag sliders and click Test Scenario to watch the yellow–red Predicted Flood Zone expand live on the map." data-tech="0 mm / 0.0 m = baseline live forecast • Perturbs discharge & sea level and regenerates GEE HAND tile">Drag sliders and click Test Scenario to watch the yellow–red Predicted Flood Zone expand live on the map.</div>
           </div>
-          <button class="btn btn-sm" onclick="runScenarioPrediction()">Test Scenario</button>
+          <button class="btn btn-sm" onclick="runScenarioPrediction(true)">Test Scenario & Redraw Map</button>
         </div>
 
         <div class="sim-grid">
@@ -624,7 +623,7 @@
         </div>
       </div>
 
-      <!-- 7-DAY COMPOUND RISK CHART (RAIN + SEA LEVEL + SHORELINE) -->
+      <!-- 7-DAY COMPOUND RISK CHART -->
       <div class="panel">
         <div class="panel-head">
           <div>
@@ -737,19 +736,19 @@
 
   <!-- PLAIN-ENGLISH QUICK GUIDE -->
   <details class="guide-box">
-    <summary>How does this live 3-factor flood prediction work? (Click for a 30-second plain-English guide) ▾</summary>
+    <summary>How do the Current & Predicted flood maps work? (Click for a 30-second guide) ▾</summary>
     <div class="guide-grid">
       <div class="guide-item">
-        <strong>1. Rainfall & River Surge</strong>
-        <span>Tracks live rain falling over Pekan/Kuantan plus NeuralProphet's 7-day Sungai Pahang flow forecast.</span>
+        <strong>Current Flood (Bright Cyan)</strong>
+        <span>Detects real standing floodwater through monsoon clouds by comparing the latest Sentinel-1 radar pass against Pahang's dry season.</span>
       </div>
       <div class="guide-item">
-        <strong>2. Sea Level & Ocean Waves</strong>
-        <span>Tracks live ocean tides and South China Sea waves every hour for 7 days. High tides trap river water from draining out to sea.</span>
+        <strong>Predicted Flood (Yellow → Red)</strong>
+        <span>Projects which low-lying terrain near Sungai Pahang & the coast will flood over the next 7 days using AI river forecast + live sea level + MERIT HAND elevation.</span>
       </div>
       <div class="guide-item">
-        <strong>3. Shoreline Vulnerability</strong>
-        <span>Uses satellite maps (2019–2025) showing 99.24 ha of washed-away coast. Eroded areas like Kuala Pahang & Cherok Paloh carry higher flood risk.</span>
+        <strong>2024 Past Flood (Blue)</strong>
+        <span>Your validated 2024 monsoon satellite flood map (94.9% accuracy) kept for historical comparison against today's conditions.</span>
       </div>
       <div class="guide-item">
         <strong>Live Score (0–100)</strong>
@@ -760,11 +759,11 @@
 
   <!-- DATA PROVENANCE FOOTER -->
   <div class="footer-bar">
-    <div><strong>Real Data Sources:</strong> ESA Sentinel-1/2 Satellites (GEE) • Copernicus EMS GloFAS v4 • Open-Meteo Weather & Marine / MET Norway</div>
+    <div><strong>Real Data Sources:</strong> ESA Sentinel-1/2 (GEE) • MERIT Hydro HAND • JRC Surface Water • Copernicus GloFAS v4 • Open-Meteo / MET Norway</div>
     <div class="footer-links">
       <a href="/api/compound-flood-live" target="_blank" rel="noopener">Live 3-Factor JSON</a>
+      <a href="/api/gee-layers" target="_blank" rel="noopener">Live GEE Layers JSON</a>
       <a href="https://flood-api.open-meteo.com/v1/flood?latitude=3.525&longitude=103.325&daily=river_discharge&past_days=14&forecast_days=8&timezone=GMT" target="_blank" rel="noopener">Raw River API</a>
-      <a href="https://api.open-meteo.com/v1/forecast?latitude=3.53&longitude=103.42&hourly=precipitation&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&forecast_days=8&timezone=Asia/Kuala_Lumpur" target="_blank" rel="noopener">Raw Weather API</a>
       <a href="https://github.com/Areefhzd/Kuantan-pekan-coastal-dashboard/commits/main/models/prediction_log.json" target="_blank" rel="noopener">GitHub Audit Trail</a>
       <a href="https://publicinfobanjir.water.gov.my/aras-air/data-paras-air/?state=PHG&lang=en" target="_blank" rel="noopener">JPS PublicInfoBanjir (Pahang)</a>
     </div>
@@ -772,6 +771,8 @@
 
   <script>
     const SWATCH_COLORS = {
+      current_flood: "#00E5FF",
+      predicted_flood: "#FF4D00",
       exposure: "#FF00FF",
       svm_flood: "#2563EB",
       shoreline_2019: "#FACC15",
@@ -781,8 +782,10 @@
     };
 
     const SIMPLE_LAYER_LABELS = {
+      current_flood: "Current Flood (Latest Radar)",
+      predicted_flood: "Predicted 7-Day Flood Zone",
       exposure: "Coastal Risk Zones (1 km)",
-      svm_flood: "2024 Flooded Areas",
+      svm_flood: "2024 Past Flooded Areas",
       shoreline_2019: "2019 Coastline",
       shoreline_2025: "2025 Coastline",
       erosion: "Coastline Lost (Erosion)",
@@ -803,7 +806,7 @@
     const darkGroup = L.layerGroup([darkBase, darkLabels]);
 
     const map = L.map("map", {
-      center: [3.60, 103.39],
+      center: [3.60, 103.37],
       zoom: 11,
       layers: [darkGroup]
     });
@@ -812,6 +815,7 @@
     let viewMode = "simple";
     let geeLayerSpecs = [];
     let geeTileLayers = {};
+    let defaultPredictedTileUrl = null;
     let hotspotLayerGroup = L.layerGroup().addTo(map);
     let hotspotMarkers = {};
     let predictionRing = null;
@@ -858,26 +862,26 @@
     }
 
     function applyMapPreset(preset) {
-      ["flood", "shoreline", "both"].forEach((p) => {
+      ["live", "compare24", "shoreline"].forEach((p) => {
         const b = document.getElementById(`preset-${p}`);
         if (b) b.classList.toggle("active", p === preset);
       });
 
       let wanted = [];
-      if (preset === "flood") {
-        wanted = ["exposure", "svm_flood"];
+      if (preset === "live") {
+        wanted = ["current_flood", "predicted_flood", "exposure"];
         if (map.hasLayer(satBase)) map.removeLayer(satBase);
         if (!map.hasLayer(darkGroup)) darkGroup.addTo(map);
-        map.setView([3.60, 103.39], 11);
-      } else if (preset === "shoreline") {
+        map.setView([3.60, 103.37], 11);
+      } else if (preset === "compare24") {
+        wanted = ["svm_flood", "current_flood", "predicted_flood"];
+        if (map.hasLayer(satBase)) map.removeLayer(satBase);
+        if (!map.hasLayer(darkGroup)) darkGroup.addTo(map);
+      } else {
         wanted = ["shoreline_2019", "shoreline_2025", "erosion", "accretion"];
         if (map.hasLayer(darkGroup)) map.removeLayer(darkGroup);
         if (!map.hasLayer(satBase)) satBase.addTo(map);
-        map.setView([3.58, 103.42], 12);
-      } else {
-        wanted = ["exposure", "svm_flood", "shoreline_2025", "erosion"];
-        if (map.hasLayer(darkGroup)) map.removeLayer(darkGroup);
-        if (!map.hasLayer(satBase)) satBase.addTo(map);
+        map.setView([3.58, 103.40], 12);
       }
 
       const wantedSet = new Set(wanted);
@@ -971,7 +975,6 @@
       const pk = cl.overall_peak_7d || {};
       const dr = cl.drivers_now || {};
 
-      // KPI 1: Live Compound Risk
       const cBadge = document.getElementById("kpi-ccfi-badge");
       cBadge.textContent = ov.risk?.level || "NORMAL";
       cBadge.style.background = ov.risk?.color || "#22c55e";
@@ -979,7 +982,6 @@
       document.getElementById("kpi-ccfi-sub").textContent =
         `Top zone: ${ov.highest_risk_place || "--"} • 7d peak: ${pk.ccfi_score ?? "--"}/100 (${pk.peak_date || "--"})`;
 
-      // 3-Driver Live Bars
       const rPct = dr.rain_river_score_pct ?? 0;
       const sPct = dr.sea_wave_score_pct ?? 0;
       document.getElementById("drv-rain-pct").textContent = `${rPct}%`;
@@ -994,7 +996,6 @@
 
       document.getElementById("t-rain-24h").textContent = `Next 24h total: ${dr.rain_next_24h_mm ?? 0} mm`;
 
-      // Map Banner
       const banner = document.getElementById("map-pred-banner");
       banner.style.borderLeftColor = ov.risk?.color || "#38bdf8";
       banner.innerHTML = `
@@ -1002,13 +1003,12 @@
         <span class="risk-badge" style="background:${ov.risk?.color || "#22c55e"};font-size:0.72rem;padding:2px 9px;">${ov.risk?.level || "NORMAL"}</span>
       `;
 
-      // Plot 6 Live Hotspot Markers on Map + Table
       hotspotLayerGroup.clearLayers();
       hotspotMarkers = {};
       const hotspots = cl.hotspots || [];
 
       hotspots.forEach((h) => {
-const ringRadius = h.live_score >= 75 ? 1400 : h.live_score >= 55 ? 1150 : h.live_score >= 35 ? 950 : 750;
+        const ringRadius = h.live_score >= 75 ? 1400 : h.live_score >= 55 ? 1150 : h.live_score >= 35 ? 950 : 750;
         L.circle([h.lat, h.lon], {
           radius: ringRadius,
           color: h.live_risk.color,
@@ -1048,7 +1048,6 @@ const ringRadius = h.live_score >= 75 ? 1400 : h.live_score >= 55 ? 1150 : h.liv
         </tr>
       `).join("");
 
-      // 7-Day Compound Risk Chart
       const daily = cl.daily_7d || [];
       if (ccfiChart) ccfiChart.destroy();
       ccfiChart = new Chart(document.getElementById("ccfiChart"), {
@@ -1255,121 +1254,4 @@ const ringRadius = h.live_score >= 75 ? 1400 : h.live_score >= 55 ? 1150 : h.liv
       }).join("");
     }
 
-    function switchVerifTab(tab) {
-      activeVerifTab = tab;
-      document.getElementById("tab-prospective").classList.toggle("active", tab === "prospective");
-      document.getElementById("tab-rolling").classList.toggle("active", tab === "rolling");
-      renderVerificationTable();
-    }
-
-    function renderScenarioOutput(pred, updateMap = true) {
-      document.getElementById("sim-q").textContent = `${pred.predicted_m3s} m³/s`;
-      const badge = document.getElementById("sim-risk-badge");
-      badge.textContent = pred.compound_coastal_alert ? `${pred.risk.level} + COMPOUND TIDE` : pred.risk.level;
-      badge.style.background = pred.risk.color;
-      document.getElementById("sim-ccfi").textContent = pred.ccfi_score != null ? `3-Factor Score: ${pred.ccfi_score}/100` : "";
-      document.getElementById("sim-range").textContent = `Target ${pred.target_date} • Range: ${pred.q10_m3s}–${pred.q90_m3s} m³/s`;
-      document.getElementById("sim-zone").textContent = pred.impacted_zone;
-      document.getElementById("sim-advisory").textContent = pred.advisory;
-      document.getElementById("sim-exposure").textContent = `Driver: ${pred.dominant_driver || "--"} • ${pred.estimated_exposure}`;
-
-      if (!updateMap) return;
-      if (predictionRing) map.removeLayer(predictionRing);
-      if (pred.extra_rain_mm > 0 || pred.extra_tide_m > 0) {
-        const action = pred.map_action || {};
-        predictionRing = L.circle(action.center || [3.528, 103.385], {
-          radius: action.radius_m || 3500,
-          color: action.color || "#eab308",
-          fillColor: action.color || "#eab308",
-          fillOpacity: 0.14,
-          weight: 2.5,
-          dashArray: "6, 4"
-        }).addTo(map);
-      }
-    }
-
-    async function runScenarioPrediction() {
-      const day_index = parseInt(document.getElementById("sim-day").value || "0", 10);
-      const extra_rain_mm = parseFloat(document.getElementById("sim-rain").value || "0");
-      const extra_tide_m = parseFloat(document.getElementById("sim-tide").value || "0");
-
-      const res = await fetch("/api/predict-scenario", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ day_index, extra_rain_mm, extra_tide_m })
-      });
-      const pred = await res.json();
-      if (pred.error) return;
-      latestScenario = pred;
-      renderScenarioOutput(pred, true);
-    }
-
-    async function loadSummary() {
-      const res = await fetch("/api/summary");
-      latestSummary = await res.json();
-      renderSummaryKPIs();
-      renderValidationTable();
-    }
-
-    async function loadGeeLayers() {
-      const res = await fetch("/api/gee-layers");
-      const data = await res.json();
-      if (data.error) {
-        document.getElementById("sat-passes").textContent = "Satellite layer unavailable";
-        return;
-      }
-      const sp = data.satellite_passes || {};
-      document.getElementById("sat-passes").textContent =
-        `Radar: ${sp.sentinel1_sar || "N/A"} | Optical: ${sp.sentinel2_optical || "N/A"}`;
-
-      Object.values(geeTileLayers).forEach((lyr) => map.removeLayer(lyr));
-      geeTileLayers = {};
-      geeLayerSpecs = data.layers || [];
-
-      const op = parseFloat(document.getElementById("opacity-slider").value);
-      geeLayerSpecs.forEach((item) => {
-        const tl = L.tileLayer(item.url, { opacity: op });
-        geeTileLayers[item.key] = tl;
-        if (item.default_on) tl.addTo(map);
-      });
-      renderLayerCheckboxes();
-    }
-
-    async function loadTelemetryAndForecast() {
-      const res = await fetch("/api/telemetry-forecast");
-      const data = await res.json();
-      latestTelemetry = data;
-
-      if (data.error) {
-        const el = document.getElementById("forecast-err");
-        el.style.display = "block";
-        el.textContent = `Telemetry error: ${data.error}`;
-        return;
-      }
-      document.getElementById("forecast-err").style.display = "none";
-
-      renderTelemetryUI(data);
-      renderCompoundLive(data.compound_live);
-
-      const sel = document.getElementById("sim-day");
-      sel.innerHTML = (data.forecast_7d || []).map((f, i) =>
-        `<option value="${i}">Day +${i + 1} (${f.date}) — ${f.yhat} m³/s</option>`
-      ).join("");
-
-      renderForecastChart(data);
-      renderCoastalChart(data.hourly_48h || {});
-      renderVerificationTable();
-      await runScenarioPrediction();
-    }
-
-    async function loadAll() {
-      await Promise.all([loadSummary(), loadGeeLayers()]);
-      await loadTelemetryAndForecast();
-    }
-
-    loadAll();
-    // Auto-refresh live data every 10 minutes automatically
-    setInterval(loadTelemetryAndForecast, 10 * 60 * 1000);
-  </script>
-</body>
-</html>
+    function switchVerifTab
