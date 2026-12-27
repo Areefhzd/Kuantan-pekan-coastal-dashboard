@@ -1008,7 +1008,7 @@
       const hotspots = cl.hotspots || [];
 
       hotspots.forEach((h) => {
-        const ringRadius = h.live_score >= 75 ? 2400 : h.live_score >= 55 ? 1900 : h.live_score >= 35 ? 1500 : 1100;
+const ringRadius = h.live_score >= 75 ? 1400 : h.live_score >= 55 ? 1150 : h.live_score >= 35 ? 950 : 750;
         L.circle([h.lat, h.lon], {
           radius: ringRadius,
           color: h.live_risk.color,
