@@ -35,7 +35,7 @@ THESIS_KPIS = {
     "class3_dual_pct": 21.05,
 }
 
-# 6 Kuantan-Pekan monitoring zones weighted by GEE 2019-2025 shoreline & exposure classes
+# 6 Kuantan-Pekan on-land monitoring zones weighted by GEE 2019-2025 shoreline & exposure classes
 COASTAL_HOTSPOTS = [
     {
         "id": "kuala_pahang",
@@ -197,6 +197,112 @@ def _latest_pass_myt(collection_id: str, aoi) -> str:
     return "Unavailable"
 
 
+def _build_current_sar_flood_layer(aoi):
+    """Near-real-time floodwater detection via Sentinel-1 SAR VV change vs dry-season baseline."""
+    now_utc = datetime.now(timezone.utc)
+    end_str = (now_utc + timedelta(days=1)).strftime("%Y-%m-%d")
+
+    s1_base = (
+        ee.ImageCollection("COPERNICUS/S1_GRD")
+        .filterBounds(aoi)
+        .filter(ee.Filter.eq("instrumentMode", "IW"))
+        .filter(ee.Filter.listContains("transmitterReceiverPolarisation", "VV"))
+        .select("VV")
+    )
+
+    # Use 24-day window (2 repeat cycles) so full AOI is covered; expand to 45d if needed
+    cur_start = (now_utc - timedelta(days=24)).strftime("%Y-%m-%d")
+    cur_col = s1_base.filterDate(cur_start, end_str)
+    if cur_col.size().getInfo() == 0:
+        cur_start = (now_utc - timedelta(days=45)).strftime("%Y-%m-%d")
+        cur_col = s1_base.filterDate(cur_start, end_str)
+    if cur_col.size().getInfo() == 0:
+        return None
+
+    # Sort ascending so .mosaic() places the newest Sentinel-1 pass on top
+    cur_vv = cur_col.sort("system:time_start", True).mosaic().focal_median(50, "circle", "meters")
+
+    # Dry-season reference (May-Aug in Pahang)
+    dry_year = now_utc.year if now_utc.month >= 9 else (now_utc.year - 1)
+    dry_vv = (
+        s1_base.filterDate(f"{dry_year}-05-01", f"{dry_year}-08-31")
+        .median()
+        .focal_median(50, "circle", "meters")
+    )
+
+    # Mask permanent water & steep terrain / ocean
+    perm_water = ee.Image("JRC/GSW1_4/GlobalSurfaceWater").select("occurrence").unmask(0)
+    hnd = ee.Image("MERIT/Hydro/v1_0_1").select("hnd")
+
+    flood_mask = (
+        cur_vv.subtract(dry_vv)
+        .lt(-2.5)
+        .And(cur_vv.lt(-15.0))
+        .And(perm_water.lt(80))
+        .And(hnd.lte(12))
+        .clip(aoi)
+        .selfMask()
+    )
+
+    vis = {"palette": ["00E5FF"]}
+    return flood_mask.getMapId(vis)["tile_fetcher"].url_format
+
+
+def _build_predicted_flood_tile(aoi, discharge_m3s: float, sea_level_m: float = 0.6, wave_m: float = 1.0):
+    """Dynamic GEE HAND + coastal elevation flood extent driven by NeuralProphet + live sea level."""
+    # Fluvial stage proxy (m above nearest drainage) calibrated to Sungai Pahang P75-P95
+    stage_m = max(0.35, min(6.5, (float(discharge_m3s) - 850.0) / 410.0))
+    # Coastal surge/backwater elevation proxy (m MSL)
+    coastal_surge_m = max(0.3, float(sea_level_m or 0.5) + 0.35 * float(wave_m or 0.8))
+
+    merit = ee.Image("MERIT/Hydro/v1_0_1")
+    hnd = merit.select("hnd")
+    elv = merit.select("elv")
+    perm_water = ee.Image("JRC/GSW1_4/GlobalSurfaceWater").select("occurrence").unmask(0)
+
+    # Positive value = predicted water depth proxy (m) above local drainage or coastal terrain
+    fluvial_depth = ee.Image.constant(stage_m).subtract(hnd)
+    coastal_depth = ee.Image.constant(coastal_surge_m).subtract(elv).updateMask(hnd.lte(3.5))
+    pred_depth = fluvial_depth.max(coastal_depth)
+
+    pred_img = pred_depth.updateMask(pred_depth.gt(0.05).And(perm_water.lt(80))).clip(aoi)
+    vis = {"min": 0.1, "max": 3.5, "palette": ["FDE047", "FB923C", "EF4444"]}
+    url = pred_img.getMapId(vis)["tile_fetcher"].url_format
+    return {
+        "url": url,
+        "stage_m": round(stage_m, 2),
+        "coastal_surge_m": round(coastal_surge_m, 2),
+    }
+
+
+def _get_live_peak_inputs():
+    """Read current 7-day peak discharge & sea/wave forcing for default predicted flood tile."""
+    peak_q = 1500.0
+    peak_sea = 0.6
+    peak_wave = 1.0
+
+    if telemetry_cache["data"]:
+        td = telemetry_cache["data"]
+        peak_q = float(td.get("peak_7d_m3s", peak_q))
+        dr = td.get("compound_live", {}).get("drivers_now", {})
+        if dr.get("peak_sea_level_24h_m") is not None:
+            peak_sea = float(dr["peak_sea_level_24h_m"])
+        if dr.get("peak_wave_24h_m") is not None:
+            peak_wave = float(dr["peak_wave_24h_m"])
+        return peak_q, peak_sea, peak_wave
+
+    if os.path.exists(FORECAST_PATH):
+        try:
+            with open(FORECAST_PATH, "r") as f:
+                fc = json.load(f)
+            fc_vals = [float(p["yhat"]) for p in fc.get("forecast_7d", [])]
+            if fc_vals:
+                peak_q = max(fc_vals)
+        except Exception:
+            pass
+    return peak_q, peak_sea, peak_wave
+
+
 @app.get("/api/gee-layers")
 def get_gee_layers():
     if not gee_initialized:
@@ -207,7 +313,42 @@ def get_gee_layers():
         return gee_cache["data"]
 
     try:
-        aoi = ee.Geometry.Rectangle([103.25, 3.45, 103.48, 3.90])
+        aoi = ee.Geometry.Rectangle([103.10, 3.40, 103.48, 3.90])
+        layers = []
+
+        # 1. LIVE CURRENT FLOODED AREA (Latest Sentinel-1 SAR)
+        try:
+            cur_flood_url = _build_current_sar_flood_layer(aoi)
+            if cur_flood_url:
+                layers.append(
+                    {
+                        "key": "current_flood",
+                        "label": "Current Flooded Area (Latest S1 SAR)",
+                        "url": cur_flood_url,
+                        "default_on": True,
+                    }
+                )
+        except Exception as e:
+            print("Current SAR flood layer skipped:", e)
+
+        # 2. LIVE PREDICTED 7-DAY FLOOD ZONE (NeuralProphet + Sea Level + HAND)
+        pred_meta = {}
+        try:
+            peak_q, peak_sea, peak_wave = _get_live_peak_inputs()
+            pred_res = _build_predicted_flood_tile(aoi, peak_q, peak_sea, peak_wave)
+            pred_meta = pred_res
+            layers.append(
+                {
+                    "key": "predicted_flood",
+                    "label": "Predicted 7-Day Flood Zone (AI + HAND)",
+                    "url": pred_res["url"],
+                    "default_on": True,
+                }
+            )
+        except Exception as e:
+            print("Predicted HAND flood layer skipped:", e)
+
+        # 3. PRE-RENDERED THESIS BASELINE ASSETS
         layer_specs = [
             (
                 "exposure",
@@ -218,10 +359,10 @@ def get_gee_layers():
             ),
             (
                 "svm_flood",
-                "SVM Flood Extent (2024 Monsoon)",
+                "2024 Flood Extent (Historical SVM)",
                 ee.Image(ASSET_PREFIX + "KuantanPekan_SVM_Flood").select(0).eq(1).selfMask(),
                 {"palette": ["2563EB"]},
-                True,
+                False,
             ),
             (
                 "shoreline_2019",
@@ -253,18 +394,19 @@ def get_gee_layers():
             ),
         ]
 
-        layers = [
-            {
-                "key": key,
-                "label": label,
-                "url": img.getMapId(vis)["tile_fetcher"].url_format,
-                "default_on": default_on,
-            }
-            for key, label, img, vis, default_on in layer_specs
-        ]
+        for key, label, img, vis, default_on in layer_specs:
+            layers.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "url": img.getMapId(vis)["tile_fetcher"].url_format,
+                    "default_on": default_on,
+                }
+            )
 
         payload = {
             "layers": layers,
+            "predicted_meta": pred_meta,
             "satellite_passes": {
                 "sentinel1_sar": _latest_pass_myt("COPERNICUS/S1_GRD", aoi),
                 "sentinel2_optical": _latest_pass_myt("COPERNICUS/S2_SR_HARMONIZED", aoi),
@@ -482,7 +624,6 @@ def _build_compound_prediction(
     now_hour: datetime,
     thresholds: dict,
 ) -> dict:
-    # Aggregate live 7-day weather & marine by YYYY-MM-DD
     daily_rain = defaultdict(float)
     for t_key, p_val in precip_map.items():
         if len(t_key) >= 10:
@@ -500,7 +641,6 @@ def _build_compound_prediction(
         if wh is not None:
             daily_wave_max[d_key] = max(daily_wave_max.get(d_key, -99.0), float(wh))
 
-    # Next 24h live rolling window (now -> +24h)
     rain_next_24h = 0.0
     sea_vals_24h = []
     wave_vals_24h = []
@@ -521,7 +661,6 @@ def _build_compound_prediction(
         cur_q, live_rain_24h, live_sea_peak, live_wave_peak, thresholds
     )
 
-    # 7-day daily compound flood index (anchored to critical Kuala Pahang coast v_shore=1.25)
     daily_7d = []
     for idx, fc in enumerate(np_forecast):
         d_str = fc["date"]
@@ -549,7 +688,6 @@ def _build_compound_prediction(
             }
         )
 
-    # Location-by-location live + 7-day peak predictions
     hotspots_out = []
     for hs in COASTAL_HOTSPOTS:
         live_raw = (
@@ -774,7 +912,7 @@ def get_telemetry_and_forecast():
             },
         }
         telemetry_cache["data"] = payload
-        telemetry_cache["expires"] = now + 600  # 10-minute live refresh cache (429-safe)
+        telemetry_cache["expires"] = now + 600
         return payload
     except Exception as e:
         traceback.print_exc()
@@ -783,7 +921,6 @@ def get_telemetry_and_forecast():
 
 @app.get("/api/compound-flood-live")
 def get_compound_flood_live():
-    """Dedicated live endpoint fusing rainfall, sea level/waves, and GEE shoreline vulnerability."""
     data = get_telemetry_and_forecast()
     if "error" in data:
         return data
@@ -792,7 +929,7 @@ def get_compound_flood_live():
 
 @app.post("/api/predict-scenario")
 def predict_scenario(req: ScenarioRequest):
-    """Interactive flood & compound coastal risk prediction linked to map layers."""
+    """Interactive flood prediction + dynamic GEE predicted flood extent tile."""
     thresholds = model_meta.get("thresholds_m3s", {})
     fc_list = []
     if os.path.exists(FORECAST_PATH):
@@ -815,17 +952,25 @@ def predict_scenario(req: ScenarioRequest):
     q10_adj = round(float(day_fc["q10"]) + rain_boost * 0.8 + tide_backwater_boost * 0.7, 1)
     q90_adj = round(float(day_fc["q90"]) + rain_boost * 1.2 + tide_backwater_boost * 1.2, 1)
 
-    # Pull live baseline marine/rain for this day from cache if available
     live_data = telemetry_cache.get("data") or {}
     daily_list = live_data.get("compound_live", {}).get("daily_7d", [])
     day_live = daily_list[idx] if idx < len(daily_list) else {}
     total_rain = round(float(day_live.get("rain_mm", day_fc.get("precip_mm", 0.0)) or 0.0) + extra_rain, 1)
     base_sea = day_live.get("max_sea_level_m")
     total_sea = round((float(base_sea) if base_sea is not None else 0.5) + extra_tide, 2)
-    wave_val = day_live.get("max_wave_m")
+    wave_val = day_live.get("max_wave_m") or 1.0
 
     r_sc, s_sc = _compute_driver_scores(predicted_q, total_rain, total_sea, wave_val, thresholds)
     ccfi_score = round(min(100.0, (0.45 * r_sc + 0.30 * s_sc + 0.25 * (r_sc * s_sc)) * 1.25 * 100.0), 1)
+
+    # Re-render dynamic predicted flood pixels in GEE when testing a storm/tide scenario
+    predicted_tile = None
+    if gee_initialized and (extra_rain > 0 or extra_tide > 0):
+        try:
+            aoi = ee.Geometry.Rectangle([103.10, 3.40, 103.48, 3.90])
+            predicted_tile = _build_predicted_flood_tile(aoi, predicted_q, total_sea, wave_val)
+        except Exception as e:
+            print("Dynamic scenario flood tile skipped:", e)
 
     risk = _classify_risk(predicted_q, thresholds)
     compound_alert = predicted_q >= thresholds.get("alert_p75", 1327.9) and (extra_tide >= 0.4 or total_sea >= 0.85)
@@ -833,8 +978,8 @@ def predict_scenario(req: ScenarioRequest):
     if risk["level"] == "DANGER":
         zone = "Severe Sungai Pahang Floodplain + Class 3 Dual-Hazard Corridor"
         est_exposure = "Up to 114.42 km² floodplain & 726.27 ha critical dual-hazard coast"
-        layers = ["exposure", "svm_flood", "erosion"]
-        radius_m = 6500
+        layers = ["predicted_flood", "exposure", "erosion"]
+        radius_m = 4500
         advisory = (
             "Critical flood warning: projected discharge exceeds P95 monsoon danger threshold. "
             "Prioritize evacuation monitoring across Pekan lowland & Kuala Pahang estuary."
@@ -842,8 +987,8 @@ def predict_scenario(req: ScenarioRequest):
     elif risk["level"] == "WARNING":
         zone = "Lower Sungai Pahang Banks + Class 1/3 Coastal Exposure Zones"
         est_exposure = "High risk across 930.44 ha flood-only & 726.27 ha dual-hazard zones"
-        layers = ["exposure", "svm_flood"]
-        radius_m = 4800
+        layers = ["predicted_flood", "exposure"]
+        radius_m = 3400
         advisory = (
             "Flood warning: discharge exceeds P90 threshold. Riverbank overflow and coastal "
             "drainage backwater likely during high tide."
@@ -851,8 +996,8 @@ def predict_scenario(req: ScenarioRequest):
     elif risk["level"] == "ALERT":
         zone = "Pekan River Corridor & Kuala Pahang Estuary"
         est_exposure = "Elevated monitoring across 726.27 ha Class 3 dual-hazard corridor"
-        layers = ["exposure", "svm_flood"]
-        radius_m = 3400
+        layers = ["predicted_flood", "exposure"]
+        radius_m = 2500
         advisory = (
             "Alert level active: discharge exceeds P75 monsoon baseline. Continue hourly "
             "tracking of upstream rainfall and tidal backwater."
@@ -860,11 +1005,9 @@ def predict_scenario(req: ScenarioRequest):
     else:
         zone = "Normal Baseline (Pekan / Kuala Pahang Monitoring Corridor)"
         est_exposure = "Routine shoreline erosion monitoring (99.24 ha historical erosion)"
-        layers = ["exposure"]
-        radius_m = 2000
-        advisory = (
-            "Normal hydrological conditions projected. No immediate fluvial flood threat."
-        )
+        layers = ["predicted_flood", "exposure"]
+        radius_m = 1600
+        advisory = "Normal hydrological conditions projected. No immediate fluvial flood threat."
 
     return {
         "target_date": day_fc["date"],
@@ -884,6 +1027,7 @@ def predict_scenario(req: ScenarioRequest):
         "impacted_zone": zone,
         "estimated_exposure": est_exposure,
         "advisory": advisory,
+        "predicted_flood_tile": predicted_tile,
         "map_action": {
             "highlight_layers": layers,
             "center": [3.528, 103.385],
