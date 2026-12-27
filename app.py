@@ -4,6 +4,7 @@ import os
 import tempfile
 import time
 import traceback
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 import ee
@@ -33,6 +34,88 @@ THESIS_KPIS = {
     "class3_dual_ha": 726.27,
     "class3_dual_pct": 21.05,
 }
+
+# 6 Kuantan-Pekan monitoring zones weighted by GEE 2019-2025 shoreline & exposure classes
+COASTAL_HOTSPOTS = [
+    {
+        "id": "kuala_pahang",
+        "name": "Kuala Pahang Estuary",
+        "lat": 3.532,
+        "lon": 103.462,
+        "v_shore": 1.30,
+        "shore_vuln_pct": 92,
+        "rain_weight": 0.45,
+        "sea_weight": 0.30,
+        "compound_weight": 0.25,
+        "shoreline_class": "Class 3: Flood + Eroding Coast",
+        "shoreline_note": "River mouth bottleneck with severe shoreline erosion; high tides block Sungai Pahang outflow.",
+    },
+    {
+        "id": "cherok_paloh",
+        "name": "Cherok Paloh Coast",
+        "lat": 3.615,
+        "lon": 103.410,
+        "v_shore": 1.26,
+        "shore_vuln_pct": 88,
+        "rain_weight": 0.35,
+        "sea_weight": 0.40,
+        "compound_weight": 0.25,
+        "shoreline_class": "Class 3: Active Shoreline Retreat",
+        "shoreline_note": "Exposed sandy coast with 2019-2025 beach loss; vulnerable when heavy rain meets strong waves.",
+    },
+    {
+        "id": "pantai_sepat",
+        "name": "Pantai Sepat",
+        "lat": 3.685,
+        "lon": 103.382,
+        "v_shore": 1.22,
+        "shore_vuln_pct": 82,
+        "rain_weight": 0.30,
+        "sea_weight": 0.45,
+        "compound_weight": 0.25,
+        "shoreline_class": "Class 2: Eroding Shoreline",
+        "shoreline_note": "Direct South China Sea exposure where spring tides and monsoon waves accelerate coastal erosion.",
+    },
+    {
+        "id": "kempadang",
+        "name": "Kempadang / Tg. Lumpur",
+        "lat": 3.755,
+        "lon": 103.345,
+        "v_shore": 1.18,
+        "shore_vuln_pct": 76,
+        "rain_weight": 0.45,
+        "sea_weight": 0.30,
+        "compound_weight": 0.25,
+        "shoreline_class": "Class 2/3: Low Urban Coast",
+        "shoreline_note": "Low-lying coastal settlements sensitive to monsoon drainage backup during high sea level.",
+    },
+    {
+        "id": "pekan_town",
+        "name": "Pekan Riverfront",
+        "lat": 3.492,
+        "lon": 103.390,
+        "v_shore": 1.15,
+        "shore_vuln_pct": 70,
+        "rain_weight": 0.58,
+        "sea_weight": 0.20,
+        "compound_weight": 0.22,
+        "shoreline_class": "Tidal Riverbank Corridor",
+        "shoreline_note": "Lower Sungai Pahang banks where river surges stall when downstream ocean tides peak.",
+    },
+    {
+        "id": "pahang_tua",
+        "name": "Pahang Tua Lowlands",
+        "lat": 3.550,
+        "lon": 103.350,
+        "v_shore": 1.10,
+        "shore_vuln_pct": 62,
+        "rain_weight": 0.65,
+        "sea_weight": 0.15,
+        "compound_weight": 0.20,
+        "shoreline_class": "Class 1: Floodplain Basin",
+        "shoreline_note": "Inland river plain driven primarily by sustained monsoon rainfall and Sungai Pahang overflow.",
+    },
+]
 
 app = FastAPI(title="Kuantan-Pekan Coastal Monitoring & Flood Dashboard")
 os.makedirs("static", exist_ok=True)
@@ -209,6 +292,16 @@ def _classify_risk(peak_q: float, thresholds: dict) -> dict:
     return {"level": "NORMAL", "color": "#22c55e", "detail": f"Below P75 alert ({p75} m³/s)"}
 
 
+def _classify_ccfi(score: float) -> dict:
+    if score >= 75.0:
+        return {"level": "DANGER", "color": "#ef4444"}
+    if score >= 55.0:
+        return {"level": "WARNING", "color": "#f97316"}
+    if score >= 35.0:
+        return {"level": "ALERT", "color": "#eab308"}
+    return {"level": "NORMAL", "color": "#22c55e"}
+
+
 def _fetch_weather(lat: float, lon: float, now_hour: datetime):
     try:
         r = requests.get(
@@ -218,7 +311,7 @@ def _fetch_weather(lat: float, lon: float, now_hour: datetime):
                 "longitude": lon,
                 "hourly": "precipitation",
                 "current": "temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m",
-                "forecast_days": 3,
+                "forecast_days": 8,
                 "timezone": "Asia/Kuala_Lumpur",
             },
             timeout=15,
@@ -296,7 +389,7 @@ def _fetch_marine(lat: float, lon: float) -> dict:
                 "latitude": lat,
                 "longitude": lon,
                 "hourly": "wave_height,sea_level_height_msl",
-                "forecast_days": 3,
+                "forecast_days": 8,
                 "timezone": "Asia/Kuala_Lumpur",
             },
             timeout=15,
@@ -341,6 +434,200 @@ def _fetch_river(lat: float, lon: float) -> list:
     except Exception as e:
         print("River live fetch fallback triggered:", e)
     return []
+
+
+def _compute_driver_scores(
+    discharge_m3s: float,
+    rain_24h_mm: float,
+    sea_level_m,
+    wave_m,
+    thresholds: dict,
+):
+    danger_p95 = thresholds.get("danger_p95", 2648.1)
+    flow_norm = min(1.0, max(0.0, (float(discharge_m3s) - 450.0) / max(1.0, danger_p95 - 450.0)))
+    rain_norm = min(1.0, max(0.0, float(rain_24h_mm) / 80.0))
+    r_score = min(1.0, 0.58 * flow_norm + 0.42 * rain_norm)
+
+    if sea_level_m is not None:
+        sea_norm = min(1.0, max(0.0, (float(sea_level_m) + 0.35) / 1.55))
+    else:
+        sea_norm = 0.35
+
+    if wave_m is not None:
+        wave_norm = min(1.0, max(0.0, float(wave_m) / 2.2))
+    else:
+        wave_norm = 0.30
+
+    s_score = min(1.0, 0.60 * sea_norm + 0.40 * wave_norm)
+    return r_score, s_score
+
+
+def _dominant_driver(r_score: float, s_score: float, v_shore: float) -> str:
+    if r_score >= 0.45 and s_score >= 0.45:
+        return "Compound: Rain/River + High Tide on Eroded Coast"
+    if r_score >= s_score + 0.14:
+        return "Heavy Rainfall & Sungai Pahang Surge"
+    if s_score >= r_score + 0.14:
+        return "High Sea Level & Waves on Eroded Shoreline"
+    if v_shore >= 1.24:
+        return "Eroded Shoreline Vulnerability + Tidal Push"
+    return "Balanced Rain, Sea Level & Shoreline Exposure"
+
+
+def _build_compound_prediction(
+    cur_q: float,
+    precip_map: dict,
+    marine_map: dict,
+    np_forecast: list,
+    now_hour: datetime,
+    thresholds: dict,
+) -> dict:
+    # Aggregate live 7-day weather & marine by YYYY-MM-DD
+    daily_rain = defaultdict(float)
+    for t_key, p_val in precip_map.items():
+        if len(t_key) >= 10:
+            daily_rain[t_key[:10]] += float(p_val or 0.0)
+
+    daily_sea_max = {}
+    daily_wave_max = {}
+    for t_key, vals in marine_map.items():
+        if len(t_key) < 10:
+            continue
+        d_key = t_key[:10]
+        wh, sl = vals
+        if sl is not None:
+            daily_sea_max[d_key] = max(daily_sea_max.get(d_key, -99.0), float(sl))
+        if wh is not None:
+            daily_wave_max[d_key] = max(daily_wave_max.get(d_key, -99.0), float(wh))
+
+    # Next 24h live rolling window (now -> +24h)
+    rain_next_24h = 0.0
+    sea_vals_24h = []
+    wave_vals_24h = []
+    for i in range(24):
+        t_key = (now_hour + timedelta(hours=i)).strftime("%Y-%m-%dT%H:00")
+        rain_next_24h += float(precip_map.get(t_key, 0.0) or 0.0)
+        wh, sl = marine_map.get(t_key, (None, None))
+        if sl is not None:
+            sea_vals_24h.append(float(sl))
+        if wh is not None:
+            wave_vals_24h.append(float(wh))
+
+    live_rain_24h = round(rain_next_24h, 1)
+    live_sea_peak = round(max(sea_vals_24h), 2) if sea_vals_24h else None
+    live_wave_peak = round(max(wave_vals_24h), 2) if wave_vals_24h else None
+
+    r_now, s_now = _compute_driver_scores(
+        cur_q, live_rain_24h, live_sea_peak, live_wave_peak, thresholds
+    )
+
+    # 7-day daily compound flood index (anchored to critical Kuala Pahang coast v_shore=1.25)
+    daily_7d = []
+    for idx, fc in enumerate(np_forecast):
+        d_str = fc["date"]
+        q_val = float(fc["yhat"])
+        rain_d = round(daily_rain.get(d_str, float(fc.get("precip_mm", 0.0) or 0.0)), 1)
+        sea_d = round(daily_sea_max[d_str], 2) if d_str in daily_sea_max else live_sea_peak
+        wave_d = round(daily_wave_max[d_str], 2) if d_str in daily_wave_max else live_wave_peak
+
+        r_d, s_d = _compute_driver_scores(q_val, rain_d, sea_d, wave_d, thresholds)
+        ccfi_d = round(min(100.0, (0.45 * r_d + 0.30 * s_d + 0.25 * (r_d * s_d)) * 1.25 * 100.0), 1)
+        risk_d = _classify_ccfi(ccfi_d)
+        daily_7d.append(
+            {
+                "date": d_str,
+                "horizon_days": idx + 1,
+                "discharge_m3s": round(q_val, 1),
+                "rain_mm": rain_d,
+                "max_sea_level_m": sea_d,
+                "max_wave_m": wave_d,
+                "rain_river_pct": round(r_d * 100.0, 1),
+                "sea_wave_pct": round(s_d * 100.0, 1),
+                "ccfi_score": ccfi_d,
+                "risk": risk_d,
+                "dominant_driver": _dominant_driver(r_d, s_d, 1.25),
+            }
+        )
+
+    # Location-by-location live + 7-day peak predictions
+    hotspots_out = []
+    for hs in COASTAL_HOTSPOTS:
+        live_raw = (
+            hs["rain_weight"] * r_now
+            + hs["sea_weight"] * s_now
+            + hs["compound_weight"] * (r_now * s_now)
+        ) * hs["v_shore"] * 100.0
+        live_score = round(min(100.0, max(0.0, live_raw)), 1)
+        live_risk = _classify_ccfi(live_score)
+
+        peak_score = live_score
+        peak_date = datetime.now(MYT).strftime("%Y-%m-%d")
+        for day_item in daily_7d:
+            r_d = day_item["rain_river_pct"] / 100.0
+            s_d = day_item["sea_wave_pct"] / 100.0
+            d_raw = (
+                hs["rain_weight"] * r_d
+                + hs["sea_weight"] * s_d
+                + hs["compound_weight"] * (r_d * s_d)
+            ) * hs["v_shore"] * 100.0
+            d_score = round(min(100.0, max(0.0, d_raw)), 1)
+            if d_score > peak_score:
+                peak_score = d_score
+                peak_date = day_item["date"]
+
+        peak_risk = _classify_ccfi(peak_score)
+        hotspots_out.append(
+            {
+                "id": hs["id"],
+                "name": hs["name"],
+                "lat": hs["lat"],
+                "lon": hs["lon"],
+                "shoreline_class": hs["shoreline_class"],
+                "shoreline_note": hs["shoreline_note"],
+                "v_shore": hs["v_shore"],
+                "shore_vuln_pct": hs["shore_vuln_pct"],
+                "live_score": live_score,
+                "live_risk": live_risk,
+                "peak_7d_score": peak_score,
+                "peak_7d_date": peak_date,
+                "peak_7d_risk": peak_risk,
+                "dominant_driver": _dominant_driver(r_now, s_now, hs["v_shore"]),
+            }
+        )
+
+    hotspots_out.sort(key=lambda x: x["peak_7d_score"], reverse=True)
+    top_hotspot = hotspots_out[0] if hotspots_out else None
+    peak_day = max(daily_7d, key=lambda d: d["ccfi_score"]) if daily_7d else None
+
+    overall_live_score = top_hotspot["live_score"] if top_hotspot else 0.0
+    overall_peak_score = peak_day["ccfi_score"] if peak_day else overall_live_score
+
+    return {
+        "generated_at_myt": datetime.now(MYT).strftime("%Y-%m-%d %H:%M MYT"),
+        "drivers_now": {
+            "rain_next_24h_mm": live_rain_24h,
+            "discharge_m3s": round(float(cur_q), 1),
+            "peak_sea_level_24h_m": live_sea_peak,
+            "peak_wave_24h_m": live_wave_peak,
+            "rain_river_score_pct": round(r_now * 100.0, 1),
+            "sea_wave_score_pct": round(s_now * 100.0, 1),
+            "shoreline_vuln_pct": 85,
+        },
+        "overall_live": {
+            "ccfi_score": overall_live_score,
+            "risk": _classify_ccfi(overall_live_score),
+            "dominant_driver": _dominant_driver(r_now, s_now, 1.25),
+            "highest_risk_place": top_hotspot["name"] if top_hotspot else "Kuala Pahang Estuary",
+        },
+        "overall_peak_7d": {
+            "ccfi_score": overall_peak_score,
+            "risk": _classify_ccfi(overall_peak_score),
+            "peak_date": peak_day["date"] if peak_day else datetime.now(MYT).strftime("%Y-%m-%d"),
+            "dominant_driver": peak_day["dominant_driver"] if peak_day else "Monitoring",
+        },
+        "daily_7d": daily_7d,
+        "hotspots": hotspots_out,
+    }
 
 
 def _load_and_reconcile_log(recent_discharge: list, thresholds: dict) -> dict:
@@ -455,6 +742,9 @@ def get_telemetry_and_forecast():
         peak_7d = max([cur_q] + [p["yhat"] for p in np_forecast])
         risk = _classify_risk(peak_7d, thresholds)
         verification = _load_and_reconcile_log(recent_discharge, thresholds)
+        compound_live = _build_compound_prediction(
+            cur_q, precip_map, marine_map, np_forecast, now_hour, thresholds
+        )
 
         payload = {
             "updated_at_myt": datetime.now(MYT).strftime("%Y-%m-%d %H:%M MYT"),
@@ -472,6 +762,7 @@ def get_telemetry_and_forecast():
             },
             "recent_discharge": recent_discharge,
             "forecast_7d": np_forecast,
+            "compound_live": compound_live,
             "np_error": np_error,
             "thresholds": thresholds,
             "verification": verification,
@@ -483,11 +774,20 @@ def get_telemetry_and_forecast():
             },
         }
         telemetry_cache["data"] = payload
-        telemetry_cache["expires"] = now + 900
+        telemetry_cache["expires"] = now + 600  # 10-minute live refresh cache (429-safe)
         return payload
     except Exception as e:
         traceback.print_exc()
         return {"error": str(e)}
+
+
+@app.get("/api/compound-flood-live")
+def get_compound_flood_live():
+    """Dedicated live endpoint fusing rainfall, sea level/waves, and GEE shoreline vulnerability."""
+    data = get_telemetry_and_forecast()
+    if "error" in data:
+        return data
+    return data.get("compound_live", {})
 
 
 @app.post("/api/predict-scenario")
@@ -507,9 +807,7 @@ def predict_scenario(req: ScenarioRequest):
     extra_rain = max(0.0, min(float(req.extra_rain_mm), 200.0))
     extra_tide = max(0.0, min(float(req.extra_tide_m), 1.5))
 
-    # Calibrated catchment runoff sensitivity (~5.8 m3/s per additional mm regional rain)
     rain_boost = round(extra_rain * 5.8, 1)
-    # High coastal sea level creates backwater impedance near Kuala Pahang estuary
     tide_backwater_boost = round(extra_tide * 160.0, 1)
 
     base_q = float(day_fc["yhat"])
@@ -517,8 +815,20 @@ def predict_scenario(req: ScenarioRequest):
     q10_adj = round(float(day_fc["q10"]) + rain_boost * 0.8 + tide_backwater_boost * 0.7, 1)
     q90_adj = round(float(day_fc["q90"]) + rain_boost * 1.2 + tide_backwater_boost * 1.2, 1)
 
+    # Pull live baseline marine/rain for this day from cache if available
+    live_data = telemetry_cache.get("data") or {}
+    daily_list = live_data.get("compound_live", {}).get("daily_7d", [])
+    day_live = daily_list[idx] if idx < len(daily_list) else {}
+    total_rain = round(float(day_live.get("rain_mm", day_fc.get("precip_mm", 0.0)) or 0.0) + extra_rain, 1)
+    base_sea = day_live.get("max_sea_level_m")
+    total_sea = round((float(base_sea) if base_sea is not None else 0.5) + extra_tide, 2)
+    wave_val = day_live.get("max_wave_m")
+
+    r_sc, s_sc = _compute_driver_scores(predicted_q, total_rain, total_sea, wave_val, thresholds)
+    ccfi_score = round(min(100.0, (0.45 * r_sc + 0.30 * s_sc + 0.25 * (r_sc * s_sc)) * 1.25 * 100.0), 1)
+
     risk = _classify_risk(predicted_q, thresholds)
-    compound_alert = predicted_q >= thresholds.get("alert_p75", 1327.9) and extra_tide >= 0.4
+    compound_alert = predicted_q >= thresholds.get("alert_p75", 1327.9) and (extra_tide >= 0.4 or total_sea >= 0.85)
 
     if risk["level"] == "DANGER":
         zone = "Severe Sungai Pahang Floodplain + Class 3 Dual-Hazard Corridor"
@@ -566,6 +876,9 @@ def predict_scenario(req: ScenarioRequest):
         "predicted_m3s": predicted_q,
         "q10_m3s": q10_adj,
         "q90_m3s": q90_adj,
+        "ccfi_score": ccfi_score,
+        "ccfi_risk": _classify_ccfi(ccfi_score),
+        "dominant_driver": _dominant_driver(r_sc, s_sc, 1.25),
         "risk": risk,
         "compound_coastal_alert": compound_alert,
         "impacted_zone": zone,
