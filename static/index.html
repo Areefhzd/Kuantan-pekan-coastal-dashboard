@@ -37,11 +37,37 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .title-wrap h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
     .title-wrap p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Mode Toggle */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
     .status-pill {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -49,7 +75,7 @@
       padding: 6px 12px;
       font-size: 0.74rem;
     }
-    .status-pill .k { color: var(--accent); font-weight: 700; display: block; font-size: 0.66rem; letter-spacing: 0.04em; }
+    .status-pill .k { color: var(--accent); font-weight: 700; display: block; font-size: 0.65rem; letter-spacing: 0.04em; }
     .status-pill .v { color: var(--text); font-weight: 500; }
     .btn {
       background: var(--blue);
@@ -64,6 +90,47 @@
     }
     .btn:hover { opacity: 0.9; }
     .btn-sm { padding: 6px 12px; font-size: 0.76rem; }
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--accent); }
+    .btn-outline.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    /* Plain-English Daily Briefing Banner */
+    .briefing-bar {
+      background: linear-gradient(90deg, rgba(14, 22, 40, 0.98), rgba(18, 29, 51, 0.98));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .briefing-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .briefing-text { font-size: 0.88rem; color: var(--text); max-width: 980px; }
 
     /* Subtle Data Category Tags */
     .tag {
@@ -78,37 +145,12 @@
       white-space: nowrap;
       line-height: 1.3;
     }
-    .tag-live {
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .tag-ai {
-      background: rgba(249, 115, 22, 0.15);
-      color: #fb923c;
-      border: 1px solid rgba(249, 115, 22, 0.38);
-    }
-    .tag-proof {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.38);
-    }
-    .tag-gee {
-      background: rgba(192, 132, 252, 0.14);
-      color: #d8b4fe;
-      border: 1px solid rgba(192, 132, 252, 0.35);
-    }
-    .tag-sim {
-      background: rgba(232, 121, 249, 0.14);
-      color: #f0abfc;
-      border: 1px solid rgba(232, 121, 249, 0.35);
-    }
-    .title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .tag-live { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-ai { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.38); }
+    .tag-proof { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.38); }
+    .tag-gee { background: rgba(192, 132, 252, 0.14); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.35); }
+    .tag-sim { background: rgba(232, 121, 249, 0.14); color: #f0abfc; border: 1px solid rgba(232, 121, 249, 0.35); }
+    .title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 
     .kpi-grid {
       display: grid;
@@ -129,8 +171,8 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-    .kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.35rem; font-weight: 700; }
+    .kpi-label { font-size: 0.69rem; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.32rem; font-weight: 700; }
     .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
     .risk-badge {
       display: inline-block;
@@ -163,8 +205,17 @@
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
-    .panel-title { font-size: 0.95rem; font-weight: 700; }
-    .panel-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .panel-title { font-size: 0.96rem; font-weight: 700; }
+    .panel-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 9px;
+      align-items: center;
+    }
+    .preset-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-right: 2px; }
 
     .layer-controls {
       display: flex;
@@ -204,10 +255,10 @@
       border-radius: 8px;
       padding: 8px 12px;
       margin-bottom: 10px;
-      font-size: 0.77rem;
+      font-size: 0.78rem;
     }
     #map {
-      height: 470px;
+      height: 460px;
       width: 100%;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -238,7 +289,7 @@
     .sim-field label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--muted);
       margin-bottom: 6px;
       font-weight: 600;
@@ -259,13 +310,54 @@
       border-radius: 10px;
       padding: 12px;
       display: grid;
-      grid-template-columns: 1fr 1.3fr;
+      grid-template-columns: 1fr 1.35fr;
       gap: 12px;
       align-items: center;
     }
-    .sim-q { font-size: 1.45rem; font-weight: 800; }
-    .sim-adv { font-size: 0.76rem; color: var(--text); }
+    .sim-q { font-size: 1.42rem; font-weight: 800; }
+    .sim-adv { font-size: 0.77rem; color: var(--text); }
     .sim-meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    /* Shoreline vs Sea Level Comparison Panel */
+    .shore-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .shore-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .shore-box h4 {
+      font-size: 0.74rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .shore-metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(30, 45, 74, 0.7);
+      font-size: 0.78rem;
+    }
+    .shore-metric:last-child { border-bottom: none; }
+    .shore-metric span { color: var(--muted); }
+    .shore-metric strong { color: var(--text); }
+    .shore-note {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      color: #fca5a5;
+      margin-top: 10px;
+    }
 
     .tele-grid {
       display: grid;
@@ -278,11 +370,13 @@
       border-radius: 9px;
       padding: 10px 12px;
     }
-    .tele-card .k { font-size: 0.67rem; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; }
-    .tele-card .v { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
+    .tele-card .k { font-size: 0.68rem; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+    .tele-card .v { font-size: 1.04rem; font-weight: 700; margin-top: 3px; }
+    .tele-card .h { font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
 
     .chart-box { position: relative; height: 225px; width: 100%; }
-    .chart-box-sm { position: relative; height: 195px; width: 100%; }
+    .chart-box-sm { position: relative; height: 205px; width: 100%; }
+    .chart-box-xs { position: relative; height: 155px; width: 100%; }
 
     .verif-stats {
       display: grid;
@@ -333,8 +427,40 @@
     .pill-pending { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     .err-msg { color: #facc15; font-size: 0.8rem; padding: 8px 0; }
 
-    .footer-bar {
+    /* Plain-English Glossary Accordion */
+    details.guide-box {
       margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    details.guide-box summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      list-style: none;
+    }
+    details.guide-box summary::-webkit-details-marker { display: none; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .guide-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.75rem;
+    }
+    .guide-item strong { display: block; color: var(--text); margin-bottom: 3px; }
+    .guide-item span { color: var(--muted); }
+
+    .footer-bar {
+      margin-top: 12px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -347,158 +473,213 @@
       font-size: 0.73rem;
       color: var(--muted);
     }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .footer-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .footer-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
     .footer-links a:hover { text-decoration: underline; }
 
     @media (max-width: 1080px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .main-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .guide-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid, .shore-compare-grid { grid-template-columns: 1fr; }
       .sim-grid, .sim-result { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .kpi-grid, .tele-grid, .verif-stats { grid-template-columns: 1fr; }
+      .kpi-grid, .tele-grid, .verif-stats, .guide-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="title-wrap">
-      <h1>Kuantan–Pekan Coastal Monitoring & Flood Early Warning</h1>
-      <p>Sentinel-1 SAR / Sentinel-2 MNDWI (GEE) + NeuralProphet Real-Time Flood Prediction & Verification</p>
+      <h1 data-simple="Kuantan–Pekan Flood & Coastline Safety Monitor" data-tech="Kuantan–Pekan Coastal Monitoring & Flood Early Warning">Kuantan–Pekan Flood & Coastline Safety Monitor</h1>
+      <p data-simple="Live weather, river water levels, shoreline erosion maps & 7-day AI flood outlook" data-tech="Sentinel-1 SAR / Sentinel-2 MNDWI (GEE) + NeuralProphet Real-Time Flood Prediction & Verification">Live weather, river water levels, shoreline erosion maps & 7-day AI flood outlook</p>
     </div>
     <div class="badges">
+      <div class="mode-switch" title="Switch between plain-English public labels and technical thesis terms">
+        <button class="mode-btn active" id="btn-mode-simple" onclick="setViewMode('simple')">Simple View</button>
+        <button class="mode-btn" id="btn-mode-tech" onclick="setViewMode('tech')">Technical View</button>
+      </div>
       <div class="status-pill">
-        <span class="k">PERIODIC SATELLITE PASSES (GEE)</span>
+        <span class="k" data-simple="LATEST SATELLITE IMAGERY" data-tech="PERIODIC SATELLITE PASSES (GEE)">LATEST SATELLITE IMAGERY</span>
         <span class="v" id="sat-passes">Loading...</span>
       </div>
       <div class="status-pill">
-        <span class="k">HOURLY TELEMETRY & AI LOG</span>
+        <span class="k" data-simple="LAST LIVE UPDATE" data-tech="HOURLY TELEMETRY & AI LOG">LAST LIVE UPDATE</span>
         <span class="v" id="tele-updated">Updating...</span>
       </div>
       <button class="btn" onclick="loadAll()">Refresh</button>
     </div>
   </div>
 
+  <!-- PLAIN-ENGLISH DAILY BRIEFING -->
+  <div class="briefing-bar" id="briefing-bar">
+    <div>
+      <div class="briefing-title" data-simple="What This Means Today (Kuantan – Pekan)" data-tech="Operational Hydro-Coastal Synthesis (Sungai Pahang & Kuala Pahang)">What This Means Today (Kuantan – Pekan)</div>
+      <div class="briefing-text" id="briefing-text">Loading live river, ocean tide, and shoreline conditions...</div>
+    </div>
+    <button class="btn-outline" onclick="applyMapPreset('shoreline')">Compare 2019 vs 2025 Shoreline on Map</button>
+  </div>
+
+  <!-- TOP KPI CARDS -->
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-label">7-DAY FLOOD RISK (SUNGAI PAHANG)</span>
-        <span class="tag tag-ai">AI PREDICTION</span>
+        <span class="kpi-label" data-simple="7-DAY FLOOD OUTLOOK" data-tech="7-DAY FLOOD RISK (SUNGAI PAHANG)">7-DAY FLOOD OUTLOOK</span>
+        <span class="tag tag-ai" data-simple="AI FORECAST" data-tech="AI PREDICTION">AI FORECAST</span>
       </div>
       <div class="kpi-val"><span id="kpi-risk-badge" class="risk-badge">LOADING</span></div>
-      <div class="kpi-sub" id="kpi-risk-sub">Peak forecast: -- m³/s</div>
+      <div class="kpi-sub" id="kpi-risk-sub">Checking 7-day river forecast...</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-label">SAR FLOOD MAPPING (SVM)</span>
-        <span class="tag tag-gee">GEE BASELINE</span>
+        <span class="kpi-label" data-simple="PAST FLOOD MAP RELIABILITY" data-tech="SAR FLOOD MAPPING (SVM)">PAST FLOOD MAP RELIABILITY</span>
+        <span class="tag tag-gee" data-simple="SATELLITE MAP" data-tech="GEE BASELINE">SATELLITE MAP</span>
       </div>
-      <div class="kpi-val" id="kpi-svm-oa">94.93% OA</div>
-      <div class="kpi-sub" id="kpi-svm-sub">Kappa 0.8985 • 114.42 km² (2024 Monsoon)</div>
+      <div class="kpi-val" id="kpi-svm-oa">94.9% Accurate</div>
+      <div class="kpi-sub" id="kpi-svm-sub">114.42 km² mapped during 2024 monsoon</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-label">SHORELINE DYNAMICS (2019–2025)</span>
-        <span class="tag tag-gee">GEE BASELINE</span>
+        <span class="kpi-label" data-simple="COASTLINE CHANGE (2019–2025)" data-tech="SHORELINE DYNAMICS (2019–2025)">COASTLINE CHANGE (2019–2025)</span>
+        <span class="tag tag-gee" data-simple="SHORELINE" data-tech="GEE BASELINE">SHORELINE</span>
       </div>
-      <div class="kpi-val" id="kpi-shore">+22.05 ha Net</div>
-      <div class="kpi-sub" id="kpi-shore-sub">Erosion: 99.24 ha • Accretion: 121.29 ha</div>
+      <div class="kpi-val" id="kpi-shore">99.2 ha Eroded</div>
+      <div class="kpi-sub" id="kpi-shore-sub">99.24 ha washed away • 121.29 ha sand gained</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-label">DUAL-HAZARD COASTAL EXPOSURE</span>
-        <span class="tag tag-gee">GEE BASELINE</span>
+        <span class="kpi-label" data-simple="FLOOD + EROSION OVERLAP ZONE" data-tech="DUAL-HAZARD COASTAL EXPOSURE">FLOOD + EROSION OVERLAP ZONE</span>
+        <span class="tag tag-gee" data-simple="HIGH-RISK COAST" data-tech="GEE BASELINE">HIGH-RISK COAST</span>
       </div>
       <div class="kpi-val" style="color: var(--pink);" id="kpi-dual">726.27 ha</div>
-      <div class="kpi-sub" id="kpi-dual-sub">Class 3 Critical (21.05% of 1 km corridor)</div>
+      <div class="kpi-sub" id="kpi-dual-sub">21% of the 1 km coast faces both floods & erosion</div>
     </div>
   </div>
 
   <div class="main-grid">
     <!-- LEFT COLUMN -->
     <div class="col">
+      <!-- GEOSPATIAL MAP -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">Geospatial Hazard Map (Pre-Rendered GEE Assets + Live Prediction Link)</div>
-              <span class="tag tag-gee">GEE BASELINE</span>
-              <span class="tag tag-ai">AI LINKED</span>
+              <div class="panel-title" data-simple="Interactive Flood & Shoreline Map" data-tech="Geospatial Hazard Map (Pre-Rendered GEE Assets + Live Prediction Link)">Interactive Flood & Shoreline Map</div>
+              <span class="tag tag-gee" data-simple="SATELLITE MAP" data-tech="GEE BASELINE">SATELLITE MAP</span>
+              <span class="tag tag-ai" data-simple="AI LINKED" data-tech="AI LINKED">AI LINKED</span>
             </div>
-            <div class="panel-sub">Kuantan–Pekan 1 km coastal corridor • 20 m native MNDWI / 10 m SAR SVM</div>
+            <div class="panel-sub" data-simple="Zoom in to see towns, past flood areas, and how the 2019–2025 shoreline moved" data-tech="Kuantan–Pekan 1 km coastal corridor • 20 m native MNDWI / 10 m SAR SVM">Zoom in to see towns, past flood areas, and how the 2019–2025 shoreline moved</div>
           </div>
           <div class="opacity-wrap">
-            <span>Layer Opacity</span>
+            <span data-simple="Map Transparency" data-tech="Layer Opacity">Map Transparency</span>
             <input type="range" id="opacity-slider" min="0.15" max="1" step="0.05" value="0.82" />
           </div>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-lbl">Quick Views:</span>
+          <button class="btn-outline active" id="preset-flood" onclick="applyMapPreset('flood')">Flood Risk View</button>
+          <button class="btn-outline" id="preset-shoreline" onclick="applyMapPreset('shoreline')">Compare Shoreline (2019 vs 2025)</button>
+          <button class="btn-outline" id="preset-both" onclick="applyMapPreset('both')">Flood + Shoreline Overlap</button>
         </div>
 
         <div class="layer-controls" id="layer-toggles"></div>
 
         <div class="map-banner" id="map-pred-banner">
-          <span><strong>Active Prediction Link:</strong> Loading NeuralProphet forecast...</span>
+          <span><strong>Active Risk Area:</strong> Loading AI flood forecast...</span>
           <span id="map-pred-tag" class="pill pill-pending">SYNCING</span>
         </div>
 
         <div id="map"></div>
 
-        <div class="legend">
-          <span><i class="swatch" style="background:#00FFFF"></i> Class 1: Flood-Only (930.44 ha)</span>
-          <span><i class="swatch" style="background:#FFA500"></i> Class 2: Erosion-Only (1,792.91 ha)</span>
-          <span><i class="swatch" style="background:#FF00FF"></i> Class 3: Dual-Hazard (726.27 ha)</span>
-          <span><i class="swatch" style="background:#2563EB"></i> SVM Flood Extent</span>
+        <div class="legend" id="map-legend">
+          <span><i class="swatch" style="background:#00FFFF"></i> <span data-simple="Flood-Prone Coast (930 ha)" data-tech="Class 1: Flood-Only (930.44 ha)">Flood-Prone Coast (930 ha)</span></span>
+          <span><i class="swatch" style="background:#FFA500"></i> <span data-simple="Eroding Coast (1,793 ha)" data-tech="Class 2: Erosion-Only (1,792.91 ha)">Eroding Coast (1,793 ha)</span></span>
+          <span><i class="swatch" style="background:#FF00FF"></i> <span data-simple="Both Flood & Erosion (726 ha)" data-tech="Class 3: Dual-Hazard (726.27 ha)">Both Flood & Erosion (726 ha)</span></span>
+          <span><i class="swatch" style="background:#2563EB"></i> <span data-simple="2024 Flooded Footprint" data-tech="SVM Flood Extent (10 m SAR)">2024 Flooded Footprint</span></span>
+          <span><i class="swatch" style="background:#FACC15"></i> <span>2019 Shoreline</span></span>
+          <span><i class="swatch" style="background:#EF4444"></i> <span>2025 Shoreline / Erosion</span></span>
         </div>
       </div>
 
-      <!-- INTERACTIVE PREDICTION SIMULATOR LINKED TO MAP -->
+      <!-- SEA LEVEL VS SHORELINE COMPARISON PANEL -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">Interactive Flood Prediction & Scenario Simulator (Map-Linked)</div>
-              <span class="tag tag-ai">AI PREDICTION</span>
+              <div class="panel-title" data-simple="Ocean Tide (Sea Level) vs. Shoreline Vulnerability" data-tech="Live Sea-Level & Wave Forcing vs. 2019–2025 Shoreline Change">Ocean Tide (Sea Level) vs. Shoreline Vulnerability</div>
+              <span class="tag tag-live">LIVE DATA</span>
+              <span class="tag tag-gee">SHORELINE</span>
+            </div>
+            <div class="panel-sub" data-simple="Compares today's ocean tide & wave push directly against eroding beaches and flood-prone coastal belts" data-tech="Coupling live Kuala Pahang marine telemetry with Sentinel-2 MNDWI shoreline retreat (2019–2025) & 1 km corridor exposure">Compares today's ocean tide & wave push directly against eroding beaches and flood-prone coastal belts</div>
+          </div>
+          <button class="btn-outline" onclick="applyMapPreset('shoreline')">Show Shoreline on Map</button>
+        </div>
+
+        <div class="shore-compare-grid">
+          <div class="shore-box">
+            <h4 data-simple="Live Ocean Push (Next 48 Hours)" data-tech="Live Marine Forcing (Open-Meteo Marine)">Live Ocean Push (Next 48 Hours)</h4>
+            <div class="shore-metric"><span>Current Ocean Tide</span><strong id="sc-sea-now">-- m</strong></div>
+            <div class="shore-metric"><span>48h Highest Tide</span><strong id="sc-sea-max">-- m</strong></div>
+            <div class="shore-metric"><span>Current Wave Height</span><strong id="sc-wave-now">-- m</strong></div>
+            <div class="shore-metric"><span>48h Largest Wave</span><strong id="sc-wave-max">-- m</strong></div>
+            <div class="shore-metric"><span>Combined Water + Wave Reach</span><strong id="sc-combined" style="color:var(--orange);">-- m</strong></div>
+          </div>
+          <div class="shore-box">
+            <h4 data-simple="Shoreline Condition (2019–2025)" data-tech="Shoreline Change & Coastal Exposure (GEE)">Shoreline Condition (2019–2025)</h4>
+            <div class="shore-metric"><span>Coastline Washed Away (Erosion)</span><strong style="color:#f87171;">99.24 ha</strong></div>
+            <div class="shore-metric"><span>New Sand Built Up (Accretion)</span><strong style="color:#4ade80;">121.29 ha</strong></div>
+            <div class="shore-metric"><span>Erosion-Exposed Belt</span><strong>1,792.91 ha</strong></div>
+            <div class="shore-metric"><span>Flood-Only Coastal Belt</span><strong>930.44 ha</strong></div>
+            <div class="shore-metric"><span>Critical Both Flood + Erosion</span><strong style="color:var(--pink);">726.27 ha (21.1%)</strong></div>
+          </div>
+        </div>
+
+        <div class="chart-box-xs"><canvas id="shorelineChart"></canvas></div>
+        <div class="shore-note" id="shore-impact-note">
+          Calculating current tide & wave stress on Kuantan–Pekan eroded shoreline...
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WHAT-IF SIMULATOR -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="title-row">
+              <div class="panel-title" data-simple="What-If Storm & High-Tide Simulator" data-tech="Interactive Flood Prediction & Scenario Simulator (Map-Linked)">What-If Storm & High-Tide Simulator</div>
+              <span class="tag tag-ai" data-simple="AI FORECAST" data-tech="AI PREDICTION">AI FORECAST</span>
               <span class="tag tag-sim">SIMULATOR</span>
             </div>
-            <div class="panel-sub">0 mm / 0.0 m = real NeuralProphet forecast • Move sliders to stress-test extreme monsoon rain or surge</div>
+            <div class="panel-sub" data-simple="At 0, this shows the real AI forecast. Drag the sliders to test heavy rain or king tides on river & shoreline risk." data-tech="0 mm / 0.0 m = real NeuralProphet forecast • Move sliders to stress-test extreme monsoon rain or tidal surge">At 0, this shows the real AI forecast. Drag the sliders to test heavy rain or king tides on river & shoreline risk.</div>
           </div>
-          <button class="btn btn-sm" onclick="runScenarioPrediction()">Run Prediction & Update Map</button>
+          <button class="btn btn-sm" onclick="runScenarioPrediction()">Test Scenario & Update Map</button>
         </div>
 
         <div class="sim-grid">
           <div class="sim-field">
-            <label><span>Forecast Horizon</span><span id="lbl-day">Day +1</span></label>
+            <label><span data-simple="Pick a Forecast Day" data-tech="Forecast Horizon">Pick a Forecast Day</span><span id="lbl-day">Day +1</span></label>
             <select id="sim-day"></select>
           </div>
           <div class="sim-field">
-            <label><span>Extra Monsoon Rain</span><span id="lbl-rain">+0 mm</span></label>
+            <label><span data-simple="Add Heavy Rain" data-tech="Extra Monsoon Rain">Add Heavy Rain</span><span id="lbl-rain">+0 mm</span></label>
             <input type="range" id="sim-rain" min="0" max="150" step="10" value="0" />
           </div>
           <div class="sim-field">
-            <label><span>High Tide / Surge</span><span id="lbl-tide">+0.0 m</span></label>
+            <label><span data-simple="Add Higher Sea Tide" data-tech="High Tide / Surge">Add Higher Sea Tide</span><span id="lbl-tide">+0.0 m</span></label>
             <input type="range" id="sim-tide" min="0" max="1.0" step="0.1" value="0" />
           </div>
         </div>
 
         <div class="sim-result" id="sim-output">
           <div>
-            <div class="kpi-label" style="margin-bottom:3px;">PROJECTED SUNGAI PAHANG FLOW</div>
+            <div class="kpi-label" style="margin-bottom:3px;" data-simple="EXPECTED RIVER FLOW" data-tech="PROJECTED SUNGAI PAHANG FLOW">EXPECTED RIVER FLOW</div>
             <div class="sim-q" id="sim-q">-- m³/s</div>
             <div style="margin-top:5px;"><span id="sim-risk-badge" class="risk-badge">--</span></div>
-            <div class="sim-meta" id="sim-range">10%–90% Band: --</div>
+            <div class="sim-meta" id="sim-range">Likely range: --</div>
           </div>
           <div>
-            <div style="font-weight:700; font-size:0.82rem; color:var(--accent);" id="sim-zone">Run a prediction to highlight hazard zones on map</div>
+            <div style="font-weight:700; font-size:0.83rem; color:var(--accent);" id="sim-zone">Click "Test Scenario" to highlight areas on the map</div>
             <div class="sim-adv" id="sim-advisory" style="margin-top:4px;"></div>
+            <div class="sim-meta" id="sim-shore-effect" style="color:#f0abfc;margin-top:5px;"></div>
             <div class="sim-meta" id="sim-exposure"></div>
           </div>
         </div>
@@ -507,60 +688,100 @@
 
     <!-- RIGHT COLUMN -->
     <div class="col">
+      <!-- LIVE TELEMETRY -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">Live Coastal & River Telemetry (Pekan / Kuala Pahang)</div>
+              <div class="panel-title" data-simple="Live River, Weather & Sea Conditions (Pekan / Kuala Pahang)" data-tech="Live Coastal & River Telemetry (Pekan / Kuala Pahang)">Live River, Weather & Sea Conditions (Pekan / Kuala Pahang)</div>
               <span class="tag tag-live">LIVE DATA</span>
             </div>
           </div>
-          <div class="panel-sub">Updated hourly via Open-Meteo / MET Norway / GloFAS</div>
+          <div class="panel-sub" data-simple="Updates every hour from live weather & sea sensors" data-tech="Updated hourly via Open-Meteo / MET Norway / GloFAS">Updates every hour from live weather & sea sensors</div>
         </div>
         <div class="tele-grid">
-          <div class="tele-card"><div class="k">SG. PAHANG FLOW</div><div class="v" id="t-flow">-- m³/s</div></div>
-          <div class="tele-card"><div class="k">RAINFALL / TEMP</div><div class="v" id="t-rain">-- mm | --°C</div></div>
-          <div class="tele-card"><div class="k">WIND / GUSTS</div><div class="v" id="t-wind">-- km/h</div></div>
-          <div class="tele-card"><div class="k">WAVE HEIGHT</div><div class="v" id="t-wave">-- m</div></div>
-          <div class="tele-card"><div class="k">SEA LEVEL (MSL)</div><div class="v" id="t-sea">-- m</div></div>
-          <div class="tele-card"><div class="k">7-DAY PEAK FLOW (AI)</div><div class="v" id="t-peak">-- m³/s</div></div>
+          <div class="tele-card">
+            <div class="k" data-simple="RIVER FLOW (SG. PAHANG)" data-tech="SG. PAHANG FLOW">RIVER FLOW (SG. PAHANG)</div>
+            <div class="v" id="t-flow">-- m³/s</div>
+            <div class="h" id="t-flow-hint">Normal < 1,328 m³/s</div>
+          </div>
+          <div class="tele-card">
+            <div class="k" data-simple="CURRENT RAIN / TEMP" data-tech="RAINFALL / TEMP">CURRENT RAIN / TEMP</div>
+            <div class="v" id="t-rain">-- mm | --°C</div>
+            <div class="h" id="t-rain-hint">Local Kuala Pahang weather</div>
+          </div>
+          <div class="tele-card">
+            <div class="k" data-simple="WIND SPEED / GUSTS" data-tech="WIND / GUSTS">WIND SPEED / GUSTS</div>
+            <div class="v" id="t-wind">-- km/h</div>
+            <div class="h" id="t-wind-hint">Coastal wind conditions</div>
+          </div>
+          <div class="tele-card">
+            <div class="k" data-simple="OCEAN WAVE HEIGHT" data-tech="WAVE HEIGHT">OCEAN WAVE HEIGHT</div>
+            <div class="v" id="t-wave">-- m</div>
+            <div class="h" id="t-wave-hint">Hits outer shoreline</div>
+          </div>
+          <div class="tele-card">
+            <div class="k" data-simple="OCEAN TIDE LEVEL" data-tech="SEA LEVEL (MSL)">OCEAN TIDE LEVEL</div>
+            <div class="v" id="t-sea">-- m</div>
+            <div class="h" id="t-sea-hint">Above average sea level</div>
+          </div>
+          <div class="tele-card">
+            <div class="k" data-simple="HIGHEST FLOW NEXT 7 DAYS" data-tech="7-DAY PEAK FLOW (AI)">HIGHEST FLOW NEXT 7 DAYS</div>
+            <div class="v" id="t-peak">-- m³/s</div>
+            <div class="h" id="t-peak-hint">Predicted by AI model</div>
+          </div>
         </div>
       </div>
 
+      <!-- 7-DAY FORECAST CHART -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">NeuralProphet 7-Day Sungai Pahang Discharge Forecast</div>
+              <div class="panel-title" data-simple="7-Day River Flood Forecast (Sungai Pahang)" data-tech="NeuralProphet 7-Day Sungai Pahang Discharge Forecast">7-Day River Flood Forecast (Sungai Pahang)</div>
               <span class="tag tag-live">LIVE DATA</span>
-              <span class="tag tag-ai">AI PREDICTION</span>
+              <span class="tag tag-ai" data-simple="AI FORECAST" data-tech="AI PREDICTION">AI FORECAST</span>
             </div>
-            <div class="panel-sub">Recent 14d observed (GloFAS) + 7d NeuralProphet AI prediction (10%–90% uncertainty band)</div>
+            <div class="panel-sub" data-simple="Blue = real past 14 days • Orange = AI 7-day forecast • Yellow/Red dashed lines = Alert & Danger levels" data-tech="Recent 14d observed (GloFAS) + 7d NeuralProphet AI prediction (10%–90% uncertainty band)">Blue = real past 14 days • Orange = AI 7-day forecast • Yellow/Red dashed lines = Alert & Danger levels</div>
           </div>
         </div>
         <div id="forecast-err" class="err-msg" style="display:none;"></div>
         <div class="chart-box"><canvas id="forecastChart"></canvas></div>
       </div>
 
-      <!-- LIVE PREDICTION VS ACTUAL VERIFICATION TRACKER -->
+      <!-- 48-HOUR RAINFALL, SEA LEVEL & WAVE CHART -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">Live Real-Time Prediction Verification (Predicted vs. Actual)</div>
+              <div class="panel-title" data-simple="Next 48 Hours: Rain, Ocean Tide & Shoreline Wave Height" data-tech="Next 48-Hour Coastal Rainfall, Sea Level (MSL) & Wave Action (Kuala Pahang)">Next 48 Hours: Rain, Ocean Tide & Shoreline Wave Height</div>
+              <span class="tag tag-live">LIVE DATA</span>
+            </div>
+            <div class="panel-sub" data-simple="Watch when heavy rain (blue bars) lines up with high ocean tide (green) and tall shoreline waves (orange)" data-tech="Hourly precipitation (mm/h), sea-level height MSL (m), and significant wave height (m)">Watch when heavy rain (blue bars) lines up with high ocean tide (green) and tall shoreline waves (orange)</div>
+          </div>
+        </div>
+        <div class="chart-box-sm"><canvas id="coastalChart"></canvas></div>
+      </div>
+
+      <!-- LIVE PREDICTION VS ACTUAL VERIFICATION -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="title-row">
+              <div class="panel-title" data-simple="Live AI Accuracy Check (Predicted vs. Real River Flow)" data-tech="Live Real-Time Prediction Verification (Predicted vs. Actual)">Live AI Accuracy Check (Predicted vs. Real River Flow)</div>
               <span class="tag tag-proof">REAL-TIME PROOF</span>
             </div>
-            <div class="panel-sub">Daily AI forecasts are locked before each target date and auto-scored against real-time flow</div>
+            <div class="panel-sub" data-simple="Forecasts are saved before each date happens, then checked automatically once real river data arrives" data-tech="Daily AI forecasts are locked before each target date and auto-scored against real-time GloFAS discharge">Forecasts are saved before each date happens, then checked automatically once real river data arrives</div>
           </div>
           <div class="tabs">
-            <button class="tab-btn active" id="tab-prospective" onclick="switchVerifTab('prospective')">Live Prospective Log</button>
-            <button class="tab-btn" id="tab-rolling" onclick="switchVerifTab('rolling')">5-Day Causal Check</button>
+            <button class="tab-btn active" id="tab-prospective" onclick="switchVerifTab('prospective')">Live Log</button>
+            <button class="tab-btn" id="tab-rolling" onclick="switchVerifTab('rolling')">5-Day Check</button>
           </div>
         </div>
 
         <div class="verif-stats">
           <div class="vstat">
-            <div class="k">LOCKED FORECASTS</div>
+            <div class="k" data-simple="SAVED FORECASTS" data-tech="LOCKED FORECASTS">SAVED FORECASTS</div>
             <div class="v" id="vs-logged">0</div>
           </div>
           <div class="vstat">
@@ -568,7 +789,7 @@
             <div class="v" id="vs-acc">--%</div>
           </div>
           <div class="vstat">
-            <div class="k">ALERT CALL MATCH RATE</div>
+            <div class="k" data-simple="CORRECT WARNING CALLS" data-tech="ALERT CALL MATCH RATE">CORRECT WARNING CALLS</div>
             <div class="v" id="vs-match">--%</div>
           </div>
         </div>
@@ -577,10 +798,10 @@
           <table>
             <thead>
               <tr>
-                <th>Target Date</th>
-                <th>Lead</th>
-                <th>Predicted</th>
-                <th>Actual (RT)</th>
+                <th>Date</th>
+                <th>Ahead</th>
+                <th>AI Predicted</th>
+                <th>Real Observed</th>
                 <th>Accuracy</th>
                 <th>Status</th>
               </tr>
@@ -592,54 +813,50 @@
         </div>
       </div>
 
+      <!-- HISTORICAL MODEL ACCURACY -->
       <div class="panel">
         <div class="panel-head">
           <div>
             <div class="title-row">
-              <div class="panel-title">Next 48-Hour Coastal Rainfall & Sea Level (Kuala Pahang)</div>
-              <span class="tag tag-live">LIVE DATA</span>
-            </div>
-            <div class="panel-sub">Hourly precipitation (mm) + sea-level height MSL (m)</div>
-          </div>
-        </div>
-        <div class="chart-box-sm"><canvas id="coastalChart"></canvas></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <div class="title-row">
-              <div class="panel-title">Model Validation (Held-Out Oct 2024 – Dec 2026 Monsoons)</div>
-              <span class="tag tag-gee">THESIS BENCHMARK</span>
+              <div class="panel-title" data-simple="How Accurate Was the AI on Past Monsoons? (2024–2026)" data-tech="Model Validation (Held-Out Oct 2024 – Dec 2026 Monsoons)">How Accurate Was the AI on Past Monsoons? (2024–2026)</div>
+              <span class="tag tag-gee" data-simple="PAST TEST" data-tech="THESIS BENCHMARK">PAST TEST</span>
             </div>
           </div>
-          <div class="panel-sub">NeuralProphet vs Persistence Baseline</div>
+          <div class="panel-sub" data-simple="Higher match score = more accurate • Lower error = better than simple guessing" data-tech="NeuralProphet vs Persistence Baseline">Higher match score = more accurate • Lower error = better than simple guessing</div>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Horizon</th>
-              <th>NP MAE (m³/s)</th>
-              <th>NP RMSE</th>
-              <th>NP R²</th>
-              <th>Baseline MAE</th>
-            </tr>
-          </thead>
-          <tbody id="val-tbody">
-            <tr><td><strong>1-Day Ahead</strong></td><td>80.71</td><td>155.71</td><td style="color:var(--accent);font-weight:700;">0.9717</td><td>104.49</td></tr>
-            <tr><td><strong>3-Day Ahead</strong></td><td>224.78</td><td>383.33</td><td style="color:var(--accent);font-weight:700;">0.8286</td><td>274.06</td></tr>
-            <tr><td><strong>7-Day Ahead</strong></td><td>426.15</td><td>634.12</td><td style="color:var(--accent);font-weight:700;">0.531</td><td>448.78</td></tr>
-          </tbody>
-        </table>
+        <div id="val-table-wrap"></div>
       </div>
     </div>
   </div>
 
-  <!-- DATA PROVENANCE & VERIFICATION LINKS FOOTER -->
+  <!-- PLAIN-ENGLISH QUICK GUIDE -->
+  <details class="guide-box">
+    <summary>New to flood & coastal terms? Click here for a 30-second plain-English guide ▾</summary>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <strong>What is River Flow (m³/s)?</strong>
+        <span>It measures how much water rushes down Sungai Pahang every second. Under 1,328 is normal; above 1,328 triggers Alert; above 1,960 is Warning; above 2,648 is Danger for low-lying areas.</span>
+      </div>
+      <div class="guide-item">
+        <strong>Why compare Sea Level & Shoreline?</strong>
+        <span>When high ocean tides and big waves hit beaches that already lost sand (99.2 ha eroded since 2019), coastal land erodes faster and river water cannot drain into the sea easily.</span>
+      </div>
+      <div class="guide-item">
+        <strong>What does "Both Flood & Erosion" mean?</strong>
+        <span>The pink zone (726 ha) along Kuantan–Pekan is hit from two sides: river flooding from inland rain AND shoreline erosion from South China Sea waves.</span>
+      </div>
+      <div class="guide-item">
+        <strong>Why are some predictions "Waiting"?</strong>
+        <span>The AI saves its predictions days in advance before those dates arrive. Once the date passes, real river data comes in and scores how close the AI was—proving the predictions are genuine.</span>
+      </div>
+    </div>
+  </details>
+
+  <!-- DATA PROVENANCE FOOTER -->
   <div class="footer-bar">
-    <div><strong>Data Provenance & Raw Proof:</strong> Sentinel-1/2 (GEE) • Copernicus EMS GloFAS v4 • Open-Meteo / MET Norway</div>
+    <div><strong>Real Data Sources:</strong> ESA Sentinel-1/2 Satellites (GEE) • Copernicus EMS GloFAS v4 • Open-Meteo / MET Norway</div>
     <div class="footer-links">
-      <a href="https://flood-api.open-meteo.com/v1/flood?latitude=3.525&longitude=103.325&daily=river_discharge&past_days=14&forecast_days=8&timezone=GMT" target="_blank" rel="noopener">Raw GloFAS API</a>
+      <a href="https://flood-api.open-meteo.com/v1/flood?latitude=3.525&longitude=103.325&daily=river_discharge&past_days=14&forecast_days=8&timezone=GMT" target="_blank" rel="noopener">Raw River API</a>
       <a href="https://api.open-meteo.com/v1/forecast?latitude=3.53&longitude=103.42&hourly=precipitation&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&forecast_days=3&timezone=Asia/Kuala_Lumpur" target="_blank" rel="noopener">Raw Weather API</a>
       <a href="/api/telemetry-forecast" target="_blank" rel="noopener">Live Backend JSON</a>
       <a href="https://github.com/Areefhzd/Kuantan-pekan-coastal-dashboard/commits/main/models/prediction_log.json" target="_blank" rel="noopener">GitHub Audit Trail</a>
@@ -655,6 +872,15 @@
       shoreline_2025: "#EF4444",
       erosion: "#FF2E2E",
       accretion: "#22C55E"
+    };
+
+    const SIMPLE_LAYER_LABELS = {
+      exposure: "Coastal Risk Zones (1 km)",
+      svm_flood: "2024 Flooded Areas",
+      shoreline_2019: "2019 Coastline",
+      shoreline_2025: "2025 Coastline",
+      erosion: "Coastline Lost (Erosion)",
+      accretion: "Sand Built Up (Accretion)"
     };
 
     const darkBase = L.tileLayer(
@@ -675,22 +901,26 @@
       zoom: 11,
       layers: [darkGroup]
     });
-    L.control.layers({ "Dark Canvas": darkGroup, "Satellite Imagery": satBase }).addTo(map);
+    L.control.layers({ "Dark Map": darkGroup, "Satellite View": satBase }).addTo(map);
 
-    // Monitoring station markers
     L.circleMarker([3.525, 103.325], {
       radius: 6, color: "#38bdf8", fillColor: "#0284c7", fillOpacity: 0.9, weight: 2
-    }).addTo(map).bindPopup("<strong>Sungai Pahang River Point</strong><br/>GloFAS + NeuralProphet Forecast Gauge");
+    }).addTo(map).bindPopup("<strong>Sungai Pahang River Point</strong><br/>Live river flow & 7-day AI flood forecast station");
 
     L.circleMarker([3.53, 103.42], {
       radius: 6, color: "#facc15", fillColor: "#ca8a04", fillOpacity: 0.9, weight: 2
-    }).addTo(map).bindPopup("<strong>Kuala Pahang Coastal Station</strong><br/>Live Rainfall, Wind, Wave & Tide Telemetry");
+    }).addTo(map).bindPopup("<strong>Kuala Pahang Coast Station</strong><br/>Live rain, wind, ocean tide & shoreline wave monitor");
 
+    let viewMode = "simple";
+    let geeLayerSpecs = [];
     let geeTileLayers = {};
     let predictionRing = null;
     let forecastChart = null;
     let coastalChart = null;
+    let shorelineChart = null;
+    let latestSummary = null;
     let latestTelemetry = null;
+    let latestScenario = null;
     let activeVerifTab = "prospective";
 
     document.getElementById("opacity-slider").addEventListener("input", (e) => {
@@ -708,11 +938,104 @@
       document.getElementById("lbl-tide").textContent = `+${parseFloat(e.target.value).toFixed(1)} m`;
     });
 
-    async function loadSummary() {
-      const res = await fetch("/api/summary");
-      const data = await res.json();
-      const k = data.kpis || {};
-      if (k.svm_oa) {
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btn-mode-simple").classList.toggle("active", mode === "simple");
+      document.getElementById("btn-mode-tech").classList.toggle("active", mode === "tech");
+
+      document.querySelectorAll("[data-simple][data-tech]").forEach((el) => {
+        el.textContent = mode === "simple" ? el.dataset.simple : el.dataset.tech;
+      });
+
+      renderLayerCheckboxes();
+      renderSummaryKPIs();
+      renderValidationTable();
+      if (latestTelemetry) {
+        renderTelemetryUI(latestTelemetry);
+        renderForecastChart(latestTelemetry);
+        renderCoastalChart(latestTelemetry.hourly_48h || {});
+        renderShorelineComparison(latestTelemetry);
+        renderVerificationTable();
+      }
+      if (latestScenario) {
+        renderScenarioOutput(latestScenario, false);
+      }
+    }
+
+    function applyMapPreset(preset) {
+      ["flood", "shoreline", "both"].forEach((p) => {
+        const b = document.getElementById(`preset-${p}`);
+        if (b) b.classList.toggle("active", p === preset);
+      });
+
+      let wanted = [];
+      if (preset === "flood") {
+        wanted = ["exposure", "svm_flood"];
+        if (map.hasLayer(satBase)) map.removeLayer(satBase);
+        if (!map.hasLayer(darkGroup)) darkGroup.addTo(map);
+      } else if (preset === "shoreline") {
+        wanted = ["shoreline_2019", "shoreline_2025", "erosion", "accretion"];
+        if (map.hasLayer(darkGroup)) map.removeLayer(darkGroup);
+        if (!map.hasLayer(satBase)) satBase.addTo(map);
+        map.setView([3.58, 103.42], 12);
+      } else {
+        wanted = ["exposure", "svm_flood", "shoreline_2025", "erosion"];
+        if (map.hasLayer(darkGroup)) map.removeLayer(darkGroup);
+        if (!map.hasLayer(satBase)) satBase.addTo(map);
+      }
+
+      const wantedSet = new Set(wanted);
+      Object.entries(geeTileLayers).forEach(([key, lyr]) => {
+        const chk = document.getElementById(`chk-${key}`);
+        if (wantedSet.has(key)) {
+          if (!map.hasLayer(lyr)) lyr.addTo(map);
+          if (chk) chk.checked = true;
+        } else {
+          if (map.hasLayer(lyr)) map.removeLayer(lyr);
+          if (chk) chk.checked = false;
+        }
+      });
+    }
+
+    function renderLayerCheckboxes() {
+      const container = document.getElementById("layer-toggles");
+      if (!geeLayerSpecs.length) return;
+      container.innerHTML = "";
+      geeLayerSpecs.forEach((item) => {
+        const tl = geeTileLayers[item.key];
+        const isChecked = tl ? map.hasLayer(tl) : item.default_on;
+        const labelTxt = viewMode === "simple" ? (SIMPLE_LAYER_LABELS[item.key] || item.label) : item.label;
+        const lbl = document.createElement("label");
+        lbl.className = "layer-chip";
+        lbl.innerHTML = `
+          <input type="checkbox" id="chk-${item.key}" ${isChecked ? "checked" : ""} />
+          <i class="swatch" style="background:${SWATCH_COLORS[item.key] || "#38bdf8"}"></i>
+          <span>${labelTxt}</span>
+        `;
+        lbl.querySelector("input").addEventListener("change", (ev) => {
+          if (!tl) return;
+          if (ev.target.checked) tl.addTo(map);
+          else map.removeLayer(tl);
+        });
+        container.appendChild(lbl);
+      });
+    }
+
+    function renderSummaryKPIs() {
+      const k = (latestSummary && latestSummary.kpis) || {
+        svm_oa: 94.93, svm_kappa: 0.8985, flooded_area_km2: 114.42,
+        erosion_ha: 99.24, accretion_ha: 121.29, net_change_ha: 22.05,
+        class3_dual_ha: 726.27, class3_dual_pct: 21.05
+      };
+
+      if (viewMode === "simple") {
+        document.getElementById("kpi-svm-oa").textContent = `${k.svm_oa.toFixed(1)}% Accurate`;
+        document.getElementById("kpi-svm-sub").textContent = `${k.flooded_area_km2} km² of past 2024 floods mapped`;
+        document.getElementById("kpi-shore").textContent = `${k.erosion_ha} ha Eroded`;
+        document.getElementById("kpi-shore-sub").textContent = `Washed away vs ${k.accretion_ha} ha new sand`;
+        document.getElementById("kpi-dual").textContent = `${k.class3_dual_ha} ha`;
+        document.getElementById("kpi-dual-sub").textContent = `${k.class3_dual_pct}% of coast faces both flood & erosion`;
+      } else {
         document.getElementById("kpi-svm-oa").textContent = `${k.svm_oa}% OA`;
         document.getElementById("kpi-svm-sub").textContent = `Kappa ${k.svm_kappa} • ${k.flooded_area_km2} km² (2024 Monsoon)`;
         document.getElementById("kpi-shore").textContent = `+${k.net_change_ha} ha Net`;
@@ -722,40 +1045,153 @@
       }
     }
 
+    function renderValidationTable() {
+      const wrap = document.getElementById("val-table-wrap");
+      if (viewMode === "simple") {
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>How Far Ahead</th>
+                <th>AI Match Score</th>
+                <th>Typical Margin</th>
+                <th>Compared to Simple Guess</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1 Day Ahead</strong></td><td style="color:#4ade80;font-weight:700;">97.2% Match</td><td>±80.7 m³/s</td><td>22.8% more accurate</td></tr>
+              <tr><td><strong>3 Days Ahead</strong></td><td style="color:var(--accent);font-weight:700;">82.9% Match</td><td>±224.8 m³/s</td><td>18.0% more accurate</td></tr>
+              <tr><td><strong>7 Days Ahead</strong></td><td style="color:#facc15;font-weight:700;">53.1% Match</td><td>±426.2 m³/s</td><td>5.0% more accurate</td></tr>
+            </tbody>
+          </table>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Horizon</th>
+                <th>NP MAE (m³/s)</th>
+                <th>NP RMSE</th>
+                <th>NP R²</th>
+                <th>Baseline MAE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1-Day Ahead</strong></td><td>80.71</td><td>155.71</td><td style="color:var(--accent);font-weight:700;">0.9717</td><td>104.49</td></tr>
+              <tr><td><strong>3-Day Ahead</strong></td><td>224.78</td><td>383.33</td><td style="color:var(--accent);font-weight:700;">0.8286</td><td>274.06</td></tr>
+              <tr><td><strong>7-Day Ahead</strong></td><td>426.15</td><td>634.12</td><td style="color:var(--accent);font-weight:700;">0.531</td><td>448.78</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    async function loadSummary() {
+      const res = await fetch("/api/summary");
+      latestSummary = await res.json();
+      renderSummaryKPIs();
+      renderValidationTable();
+    }
+
     async function loadGeeLayers() {
       const res = await fetch("/api/gee-layers");
       const data = await res.json();
       if (data.error) {
-        document.getElementById("sat-passes").textContent = "GEE Error";
+        document.getElementById("sat-passes").textContent = "Satellite layer unavailable";
         return;
       }
       const sp = data.satellite_passes || {};
       document.getElementById("sat-passes").textContent =
-        `S1 SAR: ${sp.sentinel1_sar || "N/A"} | S2 Optical: ${sp.sentinel2_optical || "N/A"}`;
+        `Radar: ${sp.sentinel1_sar || "N/A"} | Optical: ${sp.sentinel2_optical || "N/A"}`;
 
-      const container = document.getElementById("layer-toggles");
-      container.innerHTML = "";
       Object.values(geeTileLayers).forEach((lyr) => map.removeLayer(lyr));
       geeTileLayers = {};
+      geeLayerSpecs = data.layers || [];
 
       const op = parseFloat(document.getElementById("opacity-slider").value);
-      (data.layers || []).forEach((item) => {
+      geeLayerSpecs.forEach((item) => {
         const tl = L.tileLayer(item.url, { opacity: op });
         geeTileLayers[item.key] = tl;
         if (item.default_on) tl.addTo(map);
+      });
+      renderLayerCheckboxes();
+    }
 
-        const lbl = document.createElement("label");
-        lbl.className = "layer-chip";
-        lbl.innerHTML = `
-          <input type="checkbox" id="chk-${item.key}" ${item.default_on ? "checked" : ""} />
-          <i class="swatch" style="background:${SWATCH_COLORS[item.key] || "#38bdf8"}"></i>
-          <span>${item.label}</span>
-        `;
-        lbl.querySelector("input").addEventListener("change", (ev) => {
-          if (ev.target.checked) tl.addTo(map);
-          else map.removeLayer(tl);
-        });
-        container.appendChild(lbl);
+    function renderShorelineComparison(data) {
+      const h = data.hourly_48h || {};
+      const c = data.current || {};
+      const validSea = (h.sea_level_m || []).filter((x) => x != null);
+      const validWave = (h.wave_m || []).filter((x) => x != null);
+
+      const seaNow = c.sea_level_m != null ? c.sea_level_m : (validSea[0] ?? null);
+      const seaMax = validSea.length ? Math.max(...validSea) : seaNow;
+      const waveNow = c.wave_m != null ? c.wave_m : (validWave[0] ?? null);
+      const waveMax = validWave.length ? Math.max(...validWave) : waveNow;
+      const combined = (seaMax != null && waveMax != null) ? (seaMax + waveMax * 0.5) : null;
+
+      document.getElementById("sc-sea-now").textContent = seaNow != null ? `${seaNow.toFixed(2)} m` : "-- m";
+      document.getElementById("sc-sea-max").textContent = seaMax != null ? `${seaMax.toFixed(2)} m` : "-- m";
+      document.getElementById("sc-wave-now").textContent = waveNow != null ? `${waveNow.toFixed(2)} m` : "-- m";
+      document.getElementById("sc-wave-max").textContent = waveMax != null ? `${waveMax.toFixed(2)} m` : "-- m";
+      document.getElementById("sc-combined").textContent = combined != null ? `~${combined.toFixed(2)} m run-up` : "-- m";
+
+      const noteEl = document.getElementById("shore-impact-note");
+      if (waveMax != null && waveMax >= 1.5) {
+        noteEl.style.background = "rgba(239, 68, 68, 0.12)";
+        noteEl.style.borderColor = "rgba(239, 68, 68, 0.38)";
+        noteEl.style.color = "#fca5a5";
+        noteEl.innerHTML = `<strong>High Shoreline Stress:</strong> Waves peaking at <b>${waveMax.toFixed(2)} m</b> with tides up to <b>${(seaMax ?? 0).toFixed(2)} m</b> increase erosion risk along the <b>99.24 ha</b> retreated coastline and slow river drainage at Kuala Pahang.`;
+      } else if (waveMax != null && waveMax >= 1.0) {
+        noteEl.style.background = "rgba(234, 179, 8, 0.1)";
+        noteEl.style.borderColor = "rgba(234, 179, 8, 0.35)";
+        noteEl.style.color = "#fde047";
+        noteEl.innerHTML = `<strong>Moderate Shoreline Push:</strong> Waves up to <b>${waveMax.toFixed(2)} m</b> and tides up to <b>${(seaMax ?? 0).toFixed(2)} m</b> are pressing against the <b>99.24 ha</b> eroded coastline. Click <i>Show Shoreline on Map</i> to inspect 2019 vs 2025 retreat.`;
+      } else {
+        noteEl.style.background = "rgba(34, 197, 94, 0.09)";
+        noteEl.style.borderColor = "rgba(34, 197, 94, 0.3)";
+        noteEl.style.color = "#86efac";
+        noteEl.innerHTML = `<strong>Calm Shoreline Conditions:</strong> Low wave energy (${waveMax != null ? waveMax.toFixed(2) + " m" : "N/A"}) means minimal immediate beach erosion, though <b>726.27 ha</b> of dual-hazard coast remains sensitive during high monsoon flow.`;
+      }
+
+      if (shorelineChart) shorelineChart.destroy();
+      shorelineChart = new Chart(document.getElementById("shorelineChart"), {
+        type: "bar",
+        data: {
+          labels: viewMode === "simple"
+            ? ["Eroding Coast Only", "Flood-Prone Coast Only", "Both Flood & Erosion", "Sand Gained (2019–25)", "Coast Lost (2019–25)"]
+            : ["Class 2: Erosion-Only", "Class 1: Flood-Only", "Class 3: Dual-Hazard", "Accretion (2019–25)", "Erosion (2019–25)"],
+          datasets: [{
+            label: "Area (Hectares)",
+            data: [1792.91, 930.44, 726.27, 121.29, 99.24],
+            backgroundColor: ["#f97316", "#38bdf8", "#e879f9", "#22c55e", "#ef4444"],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.parsed.x.toLocaleString()} ha`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(30,45,74,0.45)" },
+              title: { display: true, text: "Coastal Area (Hectares)", color: "#94a3b8", font: { size: 10 } }
+            },
+            y: {
+              ticks: { color: "#e2e8f0", font: { size: 10 } },
+              grid: { display: false }
+            }
+          }
+        }
       });
     }
 
@@ -764,30 +1200,42 @@
       const stats = verif.stats || {};
       document.getElementById("vs-logged").textContent = stats.total_logged ?? 0;
       document.getElementById("vs-acc").textContent =
-        stats.avg_accuracy_pct != null ? `${stats.avg_accuracy_pct}%` : "Awaiting Day 1";
+        stats.avg_accuracy_pct != null ? `${stats.avg_accuracy_pct}%` : (viewMode === "simple" ? "First check soon" : "Awaiting Day 1");
       document.getElementById("vs-acc-label").textContent =
-        `AVG ACCURACY (${(stats.score_source || "LIVE").toUpperCase()})`;
+        viewMode === "simple"
+          ? "AVERAGE AI ACCURACY"
+          : `AVG ACCURACY (${(stats.score_source || "LIVE").toUpperCase()})`;
       document.getElementById("vs-match").textContent =
         stats.risk_match_rate_pct != null ? `${stats.risk_match_rate_pct}%` : "--%";
 
-      const rows = activeVerifTab === "prospective"
-        ? (verif.prospective_log || [])
-        : (verif.rolling_5d_verification || []);
+      let rows = activeVerifTab === "prospective"
+        ? [...(verif.prospective_log || [])]
+        : [...(verif.rolling_5d_verification || [])];
+
+      // Show VERIFIED rows first so real-time accuracy proof is immediately visible
+      if (activeVerifTab === "prospective") {
+        const verified = rows.filter((r) => r.status === "VERIFIED");
+        const pending = rows.filter((r) => r.status !== "VERIFIED")
+          .sort((a, b) => (a.target_date || "").localeCompare(b.target_date || ""));
+        rows = [...verified, ...pending];
+      }
 
       const tbody = document.getElementById("verif-tbody");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No logged predictions yet. Run the GitHub Actions workflow once to lock today's forecast.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No saved predictions yet.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.slice(0, 9).map((r) => {
         const isVer = r.status === "VERIFIED";
         const badge = isVer
-          ? `<span class="pill pill-verified">VERIFIED</span>`
-          : `<span class="pill pill-pending">LOCKED • AWAITING RT</span>`;
-        const actualTxt = r.actual_m3s != null ? `${r.actual_m3s} m³` : `<span style="color:var(--muted);">Pending</span>`;
+          ? `<span class="pill pill-verified">${viewMode === "simple" ? "CHECKED" : "VERIFIED"}</span>`
+          : `<span class="pill pill-pending">${viewMode === "simple" ? "WAITING FOR DATE" : "LOCKED • AWAITING RT"}</span>`;
+        const actualTxt = r.actual_m3s != null
+          ? `${r.actual_m3s} m³`
+          : `<span style="color:var(--muted);">${viewMode === "simple" ? "Not yet" : "Pending"}</span>`;
         const accTxt = r.accuracy_pct != null ? `<strong style="color:#4ade80;">${r.accuracy_pct}%</strong>` : `--`;
-        const issuedNote = r.issued_date ? `<div style="font-size:0.65rem;color:var(--muted);">Issued ${r.issued_date}</div>` : "";
+        const issuedNote = r.issued_date ? `<div style="font-size:0.65rem;color:var(--muted);">Saved ${r.issued_date}</div>` : "";
         return `
           <tr>
             <td><strong>${r.target_date}</strong>${issuedNote}</td>
@@ -825,32 +1273,31 @@
       const p75Line = labels.map(() => th.alert_p75 || 1327.9);
       const p95Line = labels.map(() => th.danger_p95 || 2648.1);
 
+      const isSimp = viewMode === "simple";
       if (forecastChart) forecastChart.destroy();
       forecastChart = new Chart(document.getElementById("forecastChart"), {
         type: "line",
         data: {
           labels,
           datasets: [
-            { label: "Recent Observed (m³/s)", data: recSeries, borderColor: "#38bdf8", backgroundColor: "#38bdf8", borderWidth: 2.2, pointRadius: 2.5, tension: 0.25 },
-            { label: "NP 90% Upper", data: q90Series, borderColor: "transparent", backgroundColor: "rgba(249,115,22,0.18)", fill: "+1", pointRadius: 0, tension: 0.25 },
-            { label: "NP 10% Lower", data: q10Series, borderColor: "transparent", fill: false, pointRadius: 0, tension: 0.25 },
-            { label: "NeuralProphet 7d Forecast", data: yhatSeries, borderColor: "#f97316", backgroundColor: "#f97316", borderWidth: 2.6, pointRadius: 3, tension: 0.25 },
-            { label: "GloFAS Reference", data: glofasSeries, borderColor: "#c084fc", borderDash: [4, 4], borderWidth: 1.7, pointRadius: 0, tension: 0.25 },
-            { label: `Alert P75 (${th.alert_p75 || 1327.9})`, data: p75Line, borderColor: "#eab308", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 },
-            { label: `Danger P95 (${th.danger_p95 || 2648.1})`, data: p95Line, borderColor: "#ef4444", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 }
+            { label: isSimp ? "Real Past Flow" : "Recent Observed (m³/s)", data: recSeries, borderColor: "#38bdf8", backgroundColor: "#38bdf8", borderWidth: 2.2, pointRadius: 2.5, tension: 0.25 },
+            { label: isSimp ? "Upper Range" : "NP 90% Upper", data: q90Series, borderColor: "transparent", backgroundColor: "rgba(249,115,22,0.18)", fill: "+1", pointRadius: 0, tension: 0.25 },
+            { label: isSimp ? "Lower Range" : "NP 10% Lower", data: q10Series, borderColor: "transparent", fill: false, pointRadius: 0, tension: 0.25 },
+            { label: isSimp ? "AI 7-Day Forecast" : "NeuralProphet 7d Forecast", data: yhatSeries, borderColor: "#f97316", backgroundColor: "#f97316", borderWidth: 2.6, pointRadius: 3, tension: 0.25 },
+            { label: isSimp ? "Global Hydrology Ref." : "GloFAS Reference", data: glofasSeries, borderColor: "#c084fc", borderDash: [4, 4], borderWidth: 1.7, pointRadius: 0, tension: 0.25 },
+            { label: isSimp ? "Alert Level" : `Alert P75 (${th.alert_p75 || 1327.9})`, data: p75Line, borderColor: "#eab308", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 },
+            { label: isSimp ? "Danger Level" : `Danger P95 (${th.danger_p95 || 2648.1})`, data: p95Line, borderColor: "#ef4444", borderDash: [6, 5], borderWidth: 1.2, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } }
-          },
+          plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } },
           scales: {
             x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(30,45,74,0.45)" } },
             y: {
-              title: { display: true, text: "Discharge (m³/s)", color: "#94a3b8", font: { size: 10 } },
+              title: { display: true, text: isSimp ? "River Water Flow (m³/s)" : "Discharge (m³/s)", color: "#94a3b8", font: { size: 10 } },
               ticks: { color: "#94a3b8", font: { size: 10 } },
               grid: { color: "rgba(30,45,74,0.45)" }
             }
@@ -860,6 +1307,7 @@
     }
 
     function renderCoastalChart(h) {
+      const isSimp = viewMode === "simple";
       if (coastalChart) coastalChart.destroy();
       coastalChart = new Chart(document.getElementById("coastalChart"), {
         data: {
@@ -867,27 +1315,40 @@
           datasets: [
             {
               type: "bar",
-              label: "Rainfall (mm/h)",
+              label: isSimp ? "Rain (mm/h)" : "Rainfall (mm/h)",
               data: h.precip_mm || [],
               backgroundColor: "rgba(56, 189, 248, 0.72)",
               yAxisID: "yRain"
             },
             {
               type: "line",
-              label: "Sea Level MSL (m)",
+              label: isSimp ? "Ocean Tide Height (m)" : "Sea Level MSL (m)",
               data: h.sea_level_m || [],
               borderColor: "#22c55e",
               backgroundColor: "#22c55e",
               borderWidth: 2,
               pointRadius: 0,
               tension: 0.35,
-              yAxisID: "ySea"
+              yAxisID: "yCoast"
+            },
+            {
+              type: "line",
+              label: isSimp ? "Shoreline Wave Height (m)" : "Wave Height (m)",
+              data: h.wave_m || [],
+              borderColor: "#f97316",
+              backgroundColor: "#f97316",
+              borderDash: [5, 3],
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.35,
+              yAxisID: "yCoast"
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
           plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10, font: { size: 10 } } } },
           scales: {
             x: { ticks: { color: "#94a3b8", maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
@@ -898,13 +1359,73 @@
               ticks: { color: "#94a3b8", font: { size: 10 } },
               grid: { color: "rgba(30,45,74,0.4)" }
             },
-            ySea: {
+            yCoast: {
               position: "right",
-              title: { display: true, text: "Sea Level (m)", color: "#22c55e", font: { size: 10 } },
+              title: { display: true, text: "Tide & Waves (m)", color: "#22c55e", font: { size: 10 } },
               ticks: { color: "#94a3b8", font: { size: 10 } },
               grid: { drawOnChartArea: false }
             }
           }
+        }
+      });
+    }
+
+    function renderScenarioOutput(pred, updateMapLayers = true) {
+      document.getElementById("sim-q").textContent = `${pred.predicted_m3s} m³/s`;
+      const badge = document.getElementById("sim-risk-badge");
+      badge.textContent = pred.compound_coastal_alert ? `${pred.risk.level} + HIGH TIDE BACKWATER` : pred.risk.level;
+      badge.style.background = pred.risk.color;
+
+      const dangerPct = Math.round((pred.predicted_m3s / 2648.1) * 100);
+      document.getElementById("sim-range").textContent = viewMode === "simple"
+        ? `For ${pred.target_date} • ${dangerPct}% of Danger level (range ${pred.q10_m3s}–${pred.q90_m3s})`
+        : `Target ${pred.target_date} (Day +${pred.horizon_days}) • 10%–90% Band: ${pred.q10_m3s} – ${pred.q90_m3s} m³/s`;
+
+      document.getElementById("sim-zone").textContent = pred.impacted_zone;
+      document.getElementById("sim-advisory").textContent = pred.advisory;
+      document.getElementById("sim-exposure").textContent = `Affected Scope: ${pred.estimated_exposure}`;
+
+      const shoreEl = document.getElementById("sim-shore-effect");
+      if (pred.extra_tide_m >= 0.4) {
+        shoreEl.textContent = `Shoreline Effect: +${pred.extra_tide_m.toFixed(1)} m extra tide increases wave run-up along the 99.24 ha eroded coastline and backs up drainage across 726.27 ha of dual-hazard coast.`;
+      } else {
+        shoreEl.textContent = `Shoreline Effect: Normal tide push against the 2019–2025 coastline; main flood pressure comes from inland river flow.`;
+      }
+
+      const banner = document.getElementById("map-pred-banner");
+      banner.style.borderLeftColor = pred.risk.color;
+      banner.innerHTML = `
+        <span><strong>${viewMode === "simple" ? "Watch Area" : "Predicted"} (${pred.target_date}):</strong> ${pred.predicted_m3s} m³/s — ${pred.impacted_zone}</span>
+        <span class="risk-badge" style="background:${pred.risk.color};font-size:0.72rem;padding:2px 9px;">${pred.risk.level}</span>
+      `;
+
+      if (!updateMapLayers) return;
+
+      const action = pred.map_action || {};
+      if (predictionRing) map.removeLayer(predictionRing);
+      predictionRing = L.circle(action.center || [3.528, 103.385], {
+        radius: action.radius_m || 3000,
+        color: action.color || "#eab308",
+        fillColor: action.color || "#eab308",
+        fillOpacity: 0.16,
+        weight: 2.5,
+        dashArray: "6, 4"
+      }).addTo(map).bindPopup(
+        `<strong>Predicted Risk (${pred.target_date})</strong><br/>` +
+        `River Flow: <b>${pred.predicted_m3s} m³/s</b> (${pred.risk.level})<br/>` +
+        `Test Added: +${pred.extra_rain_mm} mm rain, +${pred.extra_tide_m} m tide`
+      );
+
+      const wanted = new Set(action.highlight_layers || []);
+      if (pred.extra_tide_m >= 0.4) {
+        wanted.add("erosion");
+        wanted.add("shoreline_2025");
+      }
+      Object.entries(geeTileLayers).forEach(([key, lyr]) => {
+        const chk = document.getElementById(`chk-${key}`);
+        if (wanted.has(key)) {
+          if (!map.hasLayer(lyr)) lyr.addTo(map);
+          if (chk) chk.checked = true;
         }
       });
     }
@@ -921,48 +1442,47 @@
       });
       const pred = await res.json();
       if (pred.error) return;
+      latestScenario = pred;
+      renderScenarioOutput(pred, true);
+    }
 
-      document.getElementById("sim-q").textContent = `${pred.predicted_m3s} m³/s`;
-      const badge = document.getElementById("sim-risk-badge");
-      badge.textContent = pred.compound_coastal_alert ? `${pred.risk.level} + COMPOUND TIDE` : pred.risk.level;
-      badge.style.background = pred.risk.color;
+    function renderTelemetryUI(data) {
+      document.getElementById("tele-updated").textContent = data.updated_at_myt || "Live";
 
-      document.getElementById("sim-range").textContent =
-        `Target ${pred.target_date} (Day +${pred.horizon_days}) • 10%–90% Band: ${pred.q10_m3s} – ${pred.q90_m3s} m³/s`;
-      document.getElementById("sim-zone").textContent = pred.impacted_zone;
-      document.getElementById("sim-advisory").textContent = pred.advisory;
-      document.getElementById("sim-exposure").textContent = `Exposure Scope: ${pred.estimated_exposure}`;
+      const risk = data.risk || { level: "NORMAL", color: "#22c55e", detail: "" };
+      const rBadge = document.getElementById("kpi-risk-badge");
+      rBadge.textContent = risk.level;
+      rBadge.style.background = risk.color;
 
-      const banner = document.getElementById("map-pred-banner");
-      banner.style.borderLeftColor = pred.risk.color;
-      banner.innerHTML = `
-        <span><strong>Predicted (${pred.target_date}, Day +${pred.horizon_days}):</strong> ${pred.predicted_m3s} m³/s — ${pred.impacted_zone}</span>
-        <span class="risk-badge" style="background:${pred.risk.color};font-size:0.72rem;padding:2px 9px;">${pred.risk.level}</span>
-      `;
+      const dangerPct = Math.round(((data.peak_7d_m3s || 0) / 2648.1) * 100);
+      document.getElementById("kpi-risk-sub").textContent = viewMode === "simple"
+        ? `Peak flow: ${data.peak_7d_m3s} m³/s (${dangerPct}% of Danger level)`
+        : `Peak 7d: ${data.peak_7d_m3s} m³/s • ${risk.detail}`;
 
-      const action = pred.map_action || {};
-      if (predictionRing) map.removeLayer(predictionRing);
-      predictionRing = L.circle(action.center || [3.528, 103.385], {
-        radius: action.radius_m || 3000,
-        color: action.color || "#eab308",
-        fillColor: action.color || "#eab308",
-        fillOpacity: 0.16,
-        weight: 2.5,
-        dashArray: "6, 4"
-      }).addTo(map).bindPopup(
-        `<strong>AI Predicted Risk (${pred.target_date})</strong><br/>` +
-        `Projected Flow: <b>${pred.predicted_m3s} m³/s</b> (${pred.risk.level})<br/>` +
-        `Scenario: +${pred.extra_rain_mm} mm rain, +${pred.extra_tide_m} m tide`
-      );
+      const c = data.current || {};
+      document.getElementById("t-flow").textContent = c.discharge_m3s != null ? `${c.discharge_m3s} m³/s` : "-- m³/s";
+      document.getElementById("t-rain").textContent = `${c.precip_mm ?? "--"} mm | ${c.temp_c ?? "--"}°C`;
+      document.getElementById("t-wind").textContent = `${c.wind_kmh ?? "--"} / ${c.gusts_kmh ?? "--"} km/h`;
+      document.getElementById("t-wave").textContent = c.wave_m != null ? `${c.wave_m} m` : "-- m";
+      document.getElementById("t-sea").textContent = c.sea_level_m != null ? `${c.sea_level_m} m` : "-- m";
+      document.getElementById("t-peak").textContent = data.peak_7d_m3s != null ? `${data.peak_7d_m3s} m³/s` : "-- m³/s";
 
-      const wanted = new Set(action.highlight_layers || []);
-      Object.entries(geeTileLayers).forEach(([key, lyr]) => {
-        const chk = document.getElementById(`chk-${key}`);
-        if (wanted.has(key)) {
-          if (!map.hasLayer(lyr)) lyr.addTo(map);
-          if (chk) chk.checked = true;
-        }
-      });
+      // Plain-English Daily Briefing
+      const bar = document.getElementById("briefing-bar");
+      bar.style.borderLeftColor = risk.color;
+      const riverDesc = risk.level === "DANGER"
+        ? "at a critical flood danger level"
+        : risk.level === "WARNING"
+        ? "very high—overflow is likely near low riverbanks"
+        : risk.level === "ALERT"
+        ? "higher than usual—stay alert in low-lying Pekan & Kuala Pahang areas"
+        : "within safe normal levels";
+
+      const waveTxt = c.wave_m != null ? `${c.wave_m} m waves` : "coastal waves";
+      const seaTxt = c.sea_level_m != null ? `${c.sea_level_m} m tide` : "current tides";
+      document.getElementById("briefing-text").innerHTML =
+        `<strong>${risk.level}:</strong> Sungai Pahang is projected to peak at <b>${data.peak_7d_m3s} m³/s</b> (${riverDesc}). ` +
+        `Along the coast, <b>${waveTxt}</b> and <b>${seaTxt}</b> are pushing against <b>99.24 ha</b> of eroded shoreline—watch the pink <b>726.27 ha</b> flood-and-erosion overlap zone near Kuala Pahang.`;
     }
 
     async function loadTelemetryAndForecast() {
@@ -977,21 +1497,8 @@
         return;
       }
       document.getElementById("forecast-err").style.display = "none";
-      document.getElementById("tele-updated").textContent = data.updated_at_myt || "Live";
 
-      const risk = data.risk || { level: "NORMAL", color: "#22c55e", detail: "" };
-      const rBadge = document.getElementById("kpi-risk-badge");
-      rBadge.textContent = risk.level;
-      rBadge.style.background = risk.color;
-      document.getElementById("kpi-risk-sub").textContent = `Peak 7d: ${data.peak_7d_m3s} m³/s • ${risk.detail}`;
-
-      const c = data.current || {};
-      document.getElementById("t-flow").textContent = c.discharge_m3s != null ? `${c.discharge_m3s} m³/s` : "-- m³/s";
-      document.getElementById("t-rain").textContent = `${c.precip_mm ?? "--"} mm | ${c.temp_c ?? "--"}°C`;
-      document.getElementById("t-wind").textContent = `${c.wind_kmh ?? "--"} / ${c.gusts_kmh ?? "--"} km/h`;
-      document.getElementById("t-wave").textContent = c.wave_m != null ? `${c.wave_m} m` : "-- m";
-      document.getElementById("t-sea").textContent = c.sea_level_m != null ? `${c.sea_level_m} m` : "-- m";
-      document.getElementById("t-peak").textContent = data.peak_7d_m3s != null ? `${data.peak_7d_m3s} m³/s` : "-- m³/s";
+      renderTelemetryUI(data);
 
       const sel = document.getElementById("sim-day");
       sel.innerHTML = (data.forecast_7d || []).map((f, i) =>
@@ -1000,6 +1507,7 @@
 
       renderForecastChart(data);
       renderCoastalChart(data.hourly_48h || {});
+      renderShorelineComparison(data);
       renderVerificationTable();
       await runScenarioPrediction();
     }
