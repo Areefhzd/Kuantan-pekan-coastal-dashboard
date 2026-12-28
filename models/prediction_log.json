@@ -1,6 +1,22 @@
 {
-  "last_updated_myt": "2026-12-27 09:34 MYT",
+  "last_updated_myt": "2026-12-28 09:45 MYT",
   "prospective_log": [
+    {
+      "issued_date": "2026-12-28",
+      "issued_at_myt": "2026-12-28 09:45 MYT",
+      "target_date": "2027-01-04",
+      "horizon_days": 7,
+      "predicted_m3s": 2083.2,
+      "q10": 1384.6,
+      "q90": 3884.5,
+      "predicted_risk": "WARNING",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
     {
       "issued_date": "2026-12-27",
       "issued_at_myt": "2026-12-27 09:34 MYT",
@@ -42,6 +58,22 @@
       "q10": 1026.8,
       "q90": 2781.9,
       "predicted_risk": "ALERT",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
+    {
+      "issued_date": "2026-12-28",
+      "issued_at_myt": "2026-12-28 09:45 MYT",
+      "target_date": "2026-12-31",
+      "horizon_days": 3,
+      "predicted_m3s": 2328.6,
+      "q10": 2008.1,
+      "q90": 3505.8,
+      "predicted_risk": "WARNING",
       "actual_m3s": null,
       "actual_risk": null,
       "abs_error_m3s": null,
@@ -98,6 +130,22 @@
       "status": "PENDING"
     },
     {
+      "issued_date": "2026-12-28",
+      "issued_at_myt": "2026-12-28 09:45 MYT",
+      "target_date": "2026-12-29",
+      "horizon_days": 1,
+      "predicted_m3s": 1862.4,
+      "q10": 1819.3,
+      "q90": 2461.6,
+      "predicted_risk": "ALERT",
+      "actual_m3s": null,
+      "actual_risk": null,
+      "abs_error_m3s": null,
+      "accuracy_pct": null,
+      "risk_match": null,
+      "status": "PENDING"
+    },
+    {
       "issued_date": "2026-12-26",
       "issued_at_myt": "2026-12-26 09:33 MYT",
       "target_date": "2026-12-29",
@@ -138,12 +186,13 @@
       "q10": 1654.9,
       "q90": 2286.1,
       "predicted_risk": "ALERT",
-      "actual_m3s": null,
-      "actual_risk": null,
-      "abs_error_m3s": null,
-      "accuracy_pct": null,
-      "risk_match": null,
-      "status": "PENDING"
+      "actual_m3s": 1464.5,
+      "actual_risk": "ALERT",
+      "abs_error_m3s": 190.4,
+      "accuracy_pct": 87.0,
+      "risk_match": true,
+      "status": "VERIFIED",
+      "verified_at_myt": "2026-12-28 09:45 MYT"
     },
     {
       "issued_date": "2026-12-25",
@@ -154,12 +203,13 @@
       "q10": 1584.1,
       "q90": 2649.9,
       "predicted_risk": "ALERT",
-      "actual_m3s": null,
-      "actual_risk": null,
-      "abs_error_m3s": null,
-      "accuracy_pct": null,
-      "risk_match": null,
-      "status": "PENDING"
+      "actual_m3s": 1464.5,
+      "actual_risk": "ALERT",
+      "abs_error_m3s": 337.5,
+      "accuracy_pct": 77.0,
+      "risk_match": true,
+      "status": "VERIFIED",
+      "verified_at_myt": "2026-12-28 09:45 MYT"
     },
     {
       "issued_date": "2026-12-21",
@@ -170,12 +220,13 @@
       "q10": 1040.3,
       "q90": 2560.7,
       "predicted_risk": "ALERT",
-      "actual_m3s": null,
-      "actual_risk": null,
-      "abs_error_m3s": null,
-      "accuracy_pct": null,
-      "risk_match": null,
-      "status": "PENDING"
+      "actual_m3s": 1464.5,
+      "actual_risk": "ALERT",
+      "abs_error_m3s": 42.1,
+      "accuracy_pct": 97.1,
+      "risk_match": true,
+      "status": "VERIFIED",
+      "verified_at_myt": "2026-12-28 09:45 MYT"
     },
     {
       "issued_date": "2026-12-26",
